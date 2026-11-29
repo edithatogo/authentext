@@ -4,7 +4,8 @@
 
 [authentext](https://github.com/edithatogo/authentext) is the canonical source.
 [authentext-distribution](https://github.com/edithatogo/authentext-distribution)
-is a generated delivery surface with existing host consumers. Both repositories
+is a generated delivery surface with existing installation URLs and historical
+host-install receipts; actual current consumer adoption remains an inventory gap. Both repositories
 are public and carry MIT licensing. Preserve the licence, notices, source
 revision and per-file digests in every generated package.
 
