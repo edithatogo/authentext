@@ -5,7 +5,8 @@
 - [x] Record canonical builder, source/distribution revisions and current release
   distinction in [the specification](spec.md).
 - [x] Retain existing registry receipts and archived implementation evidence.
-- [ ] Review this follow-up and pass current documentation/Conductor checks.
+- [x] Independent source review and existing local documentation/Conductor checks
+  passed on 29 November 2026; current hosted checks remain an integration gate.
 - [ ] Inventory actual host installation URLs, versions and downstream callers;
   unknown adoption is not evidence that a delivery surface is unused.
 
@@ -36,8 +37,17 @@
 ## Validation status for this candidate
 
 Documentation only. No builder, runtime or distribution artifact was modified.
-The execution environment became unavailable before local
-`npm run validate:conductor`, `npm run validate:distribution` and the existing
-test suite could run. Those gates remain open; earlier package tests or releases
-do not qualify this candidate or a new host installation. Rollback is a
+After the execution environment returned, an isolated checkout of
+`b3211a416be19d444bf700084588fb9007418cc2` passed on Node 24.22.3:
+
+- `npm run validate:conductor`: 35 mapped tracks.
+- `npm run validate:distribution`: 8 channels.
+- `npm run validate:docs`.
+- `node --test test/conductor-handshake.test.js test/registry-distribution-validation.test.js test/distribution-package-contract.test.js`: 10 tests.
+- Changed-file JSON, 49 local Markdown links and `git diff --check`.
+
+This evidence-only follow-up requires the same affected validators to be rerun
+before acceptance. Current hosted checks, a complete package/release qualification
+and actual native host install/update/CLI/rollback acceptance remain open.
+Earlier receipts do not establish a new host installation. Rollback is a
 documentation revert.
