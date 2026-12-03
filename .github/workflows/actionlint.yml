@@ -25,4 +25,4 @@ jobs:
           persist-credentials: false
 
       - name: Lint workflows
-        uses: reviewdog/action-actionlint@50842263c20a7c46bd0065b9e624d3c569db061e # v1
+        uses: reviewdog/action-actionlint@21b0d2b49e827194ccb5d015624c00b5a84c093b # v1
