@@ -16,6 +16,11 @@ jobs:
       contents: read
       id-token: write
     steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        with:
+          egress-policy: audit
+
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
@@ -29,6 +34,12 @@ jobs:
 
       - name: Sync generated outputs
         run: npm run sync
+
+      - name: Emit integrity manifest for provenance
+        run: |
+          echo AUTHENTEXT_CARD_BEGIN
+          cat SKILL_CARD.json
+          echo AUTHENTEXT_CARD_END
 
       - name: Run maintainer validation
         run: npm run lint:all && npm run validate

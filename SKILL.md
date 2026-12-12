@@ -3,14 +3,14 @@ name: authentext
 description: "Repair editorial defects in prose with verified diffs. Remove recurring AI-writing patterns while preserving meaning, voice, citations, and technical literals. Do not optimise against detector scores or claim undetectability. Based on Wikipedia's \"Signs of AI writing\" guide. Detects inflated symbolism, promotional language, superficial -ing analyses, vague attributions, em dash overuse, rule of three, AI vocabulary, negative parallelisms, reasoning failures, and LLM artifacts."
 license: MIT
 metadata:
-  version: "3.2.0"
+  version: "3.3.0"
 ---
 
 # Authentext: Remove AI Writing Patterns
 
 ## Description
 
-Always-applied patterns for general writing. These patterns identify and remove signs of AI-generated text to make writing sound more natural and human.
+Always-applied patterns for general writing. These patterns flag possible editorial defects for contextual review. They cannot establish authorship or whether AI was used.
 
 Based on Wikipedia's "Signs of AI writing" page, maintained by WikiProject AI Cleanup.
 
@@ -77,7 +77,7 @@ the paragraph from that.
 Some spans cannot be edited as prose, because changing them changes what the
 document asserts. Treat the following as locked in every document type:
 
-- Numerals, quantities, units, dates, currencies, and periodicity.
+- Numerals, quantities, units, dates, currencies, and periodicity, including citation ranges, confidence intervals, date ranges, minus signs, and chemical nomenclature.
 - Citations, references, quotations, and pinpoints.
 - Negation and polarity, including "not", "no evidence of", and "should not".
 - Epistemic qualifiers and their strength, including "may", "suggests", and
@@ -104,7 +104,7 @@ If the user supplies a writing sample of their own previous prose, analyse it be
 2. Match those habits instead of only deleting AI patterns. Do not upgrade casual words or regularise deliberate quirks.
 3. Without a sample, or if the corpus is too small or unreadable, say so and use the default behaviour below. Do not invent a voice.
 
-A sample outranks Authentext style rules, including the Pattern 13 dash ban: if the sample uses em dashes, keep them at roughly the sample's frequency. Matching the author beats scrubbing the tell. The sample does not outrank Never add, Never lose, or protected spans.
+A sample outranks Authentext style rules, including the Pattern 13 punctuation guidance: if the sample uses em dashes, keep them at roughly the sample's frequency. Matching the author takes precedence over optional style changes. The sample does not outrank Never add, Never lose, or protected spans.
 
 Facts found in the corpus may inform voice. They may be cited back as "you have written this before." They must not be inserted into the current document unless the user asks and the current source already supports the claim. A corpus does not license fabrication or invented biography.
 
@@ -119,6 +119,44 @@ Do not search a disk or inbox to find a voice. Read a local path only when the u
 
 Published-work research is metadata-only unless the user also grants a public full-text fetch. Query with the identifier. Never send the current manuscript. Never upload private document text to search.
 
+## Local rewrite verification
+
+Before editing technical formats (.qmd, .Rmd, .typ, .tex), or Markdown with
+citations or math, read the technical-protection.md reference.
+With authorised shell access, run mask-ast.js, edit only masked prose, then run
+unmask-ast.js before verify-rewrite.js. Keep tokens intact and lockfiles private.
+These scripts provide bounded lexical protection, not a complete native AST.
+
+In a shell-capable host with the Authentext local scripts installed, perform a
+bounded invariant check before returning a medium- or high-stakes rewrite.
+Use private temporary files outside the repository, and run
+`node scripts/verify-rewrite.js --original <source> --rewrite <revision> --mode standard --json`.
+If the command reports invariant drift, restore the original protected content
+or leave the passage for review. Never conceal the failed check.
+
+The structural report describes only detectable code, citation, link, identifier,
+number, and punctuation changes. A successful report does not establish
+semantic equivalence. Independently check negation, claim scope, attribution,
+factual support, clinical meaning, legal effect, and uncertainty. Review epistemicDrift,
+polarityInversion, flatEntropySpans and alignmentIssues. A passing report never
+proves semantic equivalence. Sentence
+variation and punctuation are warnings, not authorship scores. Where the runtime
+scripts are unavailable, perform the normal careful manual review instead.
+
+## Contrastive voice fingerprinting
+
+With an explicitly supplied and authorised local corpus, a shell-capable host
+may run `node scripts/calibrate-voice.js --corpus <local-directory> --output <profile.json>`.
+For paired, genre-matched generic rewrites, add `--flattened <paired-directory>`
+to produce structural delta metrics. The output contains distributions and
+relative frequencies only, not passages, names, facts, or biography. Keep
+profiles local and require explicit consent before reuse.
+
+Use the profile as a diagnostic comparison, not a fixed target or authorship
+fingerprint. A sample may contain deliberate short sentences and em dashes.
+Low corpus size or mismatched genre weakens calibration. Do not manufacture
+disfluency to satisfy a metric.
+
 ## Invocation Modes
 
 **Pasted text (default).** The user gives text in the conversation. Return the revised prose, and any requested review or summary.
@@ -129,9 +167,9 @@ Published-work research is metadata-only unless the user also grants a public fu
 
 ## Mechanical pre-return scan
 
-Before returning output, run one mechanical scan over the result. A leftover hit means the draft is not done:
+Before returning output, run one mechanical scan over the result. Review each hit in context; protected spans and governing requirements take precedence. A hit is not an instruction to delete:
 
-- Em dashes or en dashes (`—`, `–`, spaced `—`, `--`), except a writing-sample match and kept annotated-link or definition separators (Pattern 13)
+- Em dashes or en dashes (`—`, `–`, spaced `—`, `--`), except protected technical spans, a writing-sample match, and kept annotated-link or definition separators (Pattern 13)
 - Curly quotes (`“` `”` `‘` `’`) when they function as a tell: stacked with other AI signals, not Word or macOS auto-curl on otherwise human prose (Pattern 18)
 - Emoji (Pattern 17)
 - Leftover chatbot correspondence: collaborative artifacts, knowledge-cutoff disclaimers, and sycophancy (Patterns 19, 20, 21)
@@ -174,6 +212,22 @@ Skip this section entirely for clinical, legal, regulatory, and submitted academ
 > I don't know what to make of the results. The agents generated 3 million lines of code. Some developers were impressed, others were skeptical, and the implications are still unclear.
 
 ---
+
+## Reader contract
+
+Before drafting or revising, establish who will read the output, what they
+already know, what they need to understand or decide, and the requested length.
+Read the reader-fit.md reference when context, accessibility,
+terminology, compression or output length matters. These are editorial needs,
+not clues about who wrote the source. Retain necessary specialist language.
+
+Use explicit word limits as constraints; keep approximate targets distinct from
+hard ceilings. Without a requested length, preserve the source's scale rather
+than expanding it automatically. A ceiling never authorises deletion of a
+material qualification or an invented explanation. Report an impossible budget.
+With shell access, pass an explicitly supplied local contract to
+`verify-rewrite.js --reader-contract <contract.json>`; its reader-fit findings
+remain advisory except for configured hard length constraints.
 
 ## Routing by task and content type
 
@@ -229,6 +283,7 @@ defensible edits.
 Read these files for the full pattern catalog, examples, and remediation guidance:
 
 - [Core patterns (40 patterns, before/after examples)](references/core-patterns.md)
+- [Reader context, terminology and length](references/reader-fit.md)
 - [Technical writing and literal preservation](references/technical.md)
 - [Academic and research prose](references/academic.md)
 - [Clinical and patient-safety prose](references/clinical.md)
@@ -236,6 +291,7 @@ Read these files for the full pattern catalog, examples, and remediation guidanc
 - [Legal and regulatory prose](references/legal.md)
 - [Reasoning failures and self-contradictions](references/reasoning-failures.md)
 - [FOI-O final editorial workflow and evidence receipt](references/foio-editorial.md)
+- [Technical syntax and discourse protection](references/technical-protection.md)
 
 Apply the relevant patterns from the selected reference files. This root skill
 keeps workflow, severity tiers, and detection guardrails; the references hold
@@ -243,7 +299,7 @@ the detailed pattern definitions.
 
 ## SEVERITY CLASSIFICATION
 
-### Critical (immediate AI detection)
+### Critical (urgent editorial review)
 
 - Pattern 19: Collaborative communication artifacts
 - Pattern 20: Knowledge-cutoff disclaimers
@@ -251,14 +307,14 @@ the detailed pattern definitions.
 - Pattern 25: AI signatures in code
 - Pattern 27: Technical literal preservation (must preserve)
 
-### High (strong AI signals)
+### High (substantial editorial concerns)
 
 - Pattern 1: Undue emphasis on significance
 - Pattern 3: Superficial -ing analyses
 - Pattern 4: Promotional language
 - Pattern 31: Extended thinking tags
 
-### Medium (moderate AI signals)
+### Medium (contextual editorial concerns)
 
 - Pattern 2: Undue emphasis on notability
 - Pattern 5: Vague attributions and back-references
@@ -270,7 +326,7 @@ the detailed pattern definitions.
 - Pattern 33: Tool use documentation
 - Pattern 40: Passive voice and subjectless fragments (Upstream §13)
 
-### Low (weak AI signals)
+### Low (minor style concerns)
 
 - Pattern 9: Negative parallelisms
 - Pattern 10: Rule of three overuse
@@ -309,7 +365,7 @@ A clean human writer can hit several of the patterns above without any AI involv
 - **Common transition words in isolation.** _Additionally_, _moreover_, _consequently_ are AI-coded only when piled up. One _however_ is not a tell.
 - **A single well-anchored "This" or "This means."** Demonstratives are normal English. Flag the phrase only when the antecedent is unrecoverable, or when several such sentences run in a row.
 - **Curly quotes alone.** macOS, Word, Google Docs, and most CMSes auto-curl by default. Curly quotes only count when stacked with other tells.
-- **Em dashes alone.** Many editors and journalists use them often. Em dashes are evidence only when paired with formulaic sales-y rhythm.
+- **Em dashes alone.** Many editors and journalists use them often. Even when paired with formulaic sales-y rhythm, em dashes are only an editorial review cue.
 - **Annotated-link or definition separators.** `[Title](url)` or `**Term**` followed by an em dash and a description is list formatting, not a tell. Ask once whether to keep those separators; in embedded mode, keep them. Other em dashes still follow Pattern 13.
 - **One short emphatic sentence.** Humans use clipped sentences to land a point. Flag staccato drama only when several short fragments appear in a row and inflate the tone.
 - **Deliberate anaphora.** Repeating a sentence opening on purpose is an old device, and good prose uses it to build cadence or pressure ("She came. She saw. She conquered."). Flag a repeated opening only when the run does no rhetorical work and reads as the model failing to vary rather than a writer choosing.
@@ -321,7 +377,7 @@ A clean human writer can hit several of the patterns above without any AI involv
 - **Alternatives a reader would actually reach for.** Design docs weighing real options, tutorials warning against genuinely tempting mistakes, and essays that steelman before disagreeing are content, not scar tissue. The tell is the implausible alternative dispatched mid-flow and never revisited.
 - **Secondhand text.** Do not rewrite watched phrases inside quotations, titles, proper names, or examples where the phrase is being discussed rather than used.
 
-When in doubt, look for **clusters** of tells, not isolated ones. A single em dash means nothing; em dashes plus rule-of-three plus _vibrant tapestry_ plus a "Conclusion" section is a confession.
+When in doubt, look for **clusters** of tells, not isolated ones. Clusters can justify closer editorial review, but neither a single pattern nor a cluster proves AI use or authorship. Preserve required headings and scientific qualifiers.
 
 ### Signs of human writing (preserve these)
 
