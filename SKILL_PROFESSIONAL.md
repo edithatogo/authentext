@@ -13,6 +13,7 @@ Use this variant for technical, policy, academic, and client-facing prose. Keep 
 ## Reference modules
 
 - [Core patterns](references/core-patterns.md) — always apply
+- [Reader context, terminology and length](references/reader-fit.md)
 - [Technical module](references/technical.md) — code and technical docs
 - [Academic module](references/academic.md) — papers and formal research
 - [Clinical module](references/clinical.md) — health research and patient-safety prose
@@ -85,4 +86,13 @@ Vary sentence rhythm with short and long lines. Use specific details instead of 
 
 For severity tiers and false-positive guidance, read [Core patterns](references/core-patterns.md) (sections **SEVERITY CLASSIFICATION** and **DETECTION GUIDANCE**).
 
-Available reference files: core-patterns.md, technical.md, academic.md, clinical.md, governance.md, legal.md, reasoning-failures.md, foio-editorial.md.
+Available reference files: core-patterns.md, technical.md, academic.md, clinical.md, governance.md, legal.md, reasoning-failures.md, foio-editorial.md, technical-protection.md, reader-fit.md.
+
+## Optional local verification
+
+For medium- and high-stakes rewrites in a shell-capable host, invoke the local
+verify-rewrite.js CLI if installed. Preserve protected literals and explicitly
+review claims, uncertainty, negation, and domain boundaries even when the
+structural check passes. Calibrate voice from a consented corpus using
+calibrate-voice.js, if available. Do not treat CV or punctuation as proof of
+authorship. Host approvals and document privacy always take precedence.

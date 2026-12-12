@@ -13,6 +13,7 @@
  */
 
 import fs from 'fs';
+import { writeSkillCard } from './build-skill-card.js';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import {
@@ -35,6 +36,8 @@ const MODULES = {
   legal: 'src/modules/SKILL_LEGAL.md',
   reasoning: 'src/modules/SKILL_REASONING.md',
   foio: 'src/modules/SKILL_FOIO.md',
+  protection: 'src/modules/SKILL_PROTECTION.md',
+  reader: 'src/modules/SKILL_READER_FIT.md',
 };
 
 const OUTPUT = {
@@ -53,6 +56,8 @@ const REFERENCE_FILES = {
   legal: 'legal.md',
   reasoning: 'reasoning-failures.md',
   foio: 'foio-editorial.md',
+  protection: 'technical-protection.md',
+  reader: 'reader-fit.md',
 };
 
 const STANDARD_DESCRIPTION = `Repair editorial defects in prose with verified diffs. Remove recurring AI-writing patterns while preserving meaning, voice, citations, and technical literals. Do not optimise against detector scores or claim undetectability. Based on Wikipedia's "Signs of AI writing" guide. Detects inflated symbolism, promotional language, superficial -ing analyses, vague attributions, em dash overuse, rule of three, AI vocabulary, negative parallelisms, reasoning failures, and LLM artifacts.`;
@@ -159,6 +164,16 @@ function syncRepoVersion(version) {
       fs.writeFileSync(lockPath, `${JSON.stringify(lock, null, 2)}\n`, 'utf8');
       console.log(`✓ Synced package-lock.json version → ${version}`);
     }
+  }
+
+  const pythonPath = path.join(ROOT_DIR, 'pyproject.toml');
+  if (fs.existsSync(pythonPath)) {
+    const source = fs.readFileSync(pythonPath, 'utf8');
+    fs.writeFileSync(
+      pythonPath,
+      source.replace(/^version = "[^"]+"$/m, `version = "${version}"`),
+      'utf8'
+    );
   }
 
   const syncedDate = new Date().toISOString().slice(0, 10);
@@ -325,11 +340,15 @@ function compileStandardSkill(modules) {
   const strippedCore = stripFrontmatter(modules.core);
 
   const intro = buildStandardIntro(strippedCore);
+  const readerIntake = modules.reader
+    ? extractSection(stripFrontmatter(modules.reader), 'Reader contract', '\n## Detailed workflow')
+    : '';
   const severity = renderedSeverityFromRegistry();
   const detection = extractSection(strippedCore, 'DETECTION GUIDANCE');
 
   const referenceLinks = [
     `- [Core patterns (${patternCount} patterns, before/after examples)](references/core-patterns.md)`,
+    modules.reader && '- [Reader context, terminology and length](references/reader-fit.md)',
     modules.technical && '- [Technical writing and literal preservation](references/technical.md)',
     modules.academic && '- [Academic and research prose](references/academic.md)',
     modules.clinical && '- [Clinical and patient-safety prose](references/clinical.md)',
@@ -339,9 +358,13 @@ function compileStandardSkill(modules) {
       '- [Reasoning failures and self-contradictions](references/reasoning-failures.md)',
     modules.foio &&
       '- [FOI-O final editorial workflow and evidence receipt](references/foio-editorial.md)',
+    modules.protection &&
+      '- [Technical syntax and discourse protection](references/technical-protection.md)',
   ].filter(Boolean);
 
   const body = `${intro}
+
+${readerIntake}
 
 ## Routing by task and content type
 
@@ -430,6 +453,7 @@ function compileProfessionalSkill(modules) {
 
   const moduleLinks = [
     '- [Core patterns](references/core-patterns.md) — always apply',
+    modules.reader && '- [Reader context, terminology and length](references/reader-fit.md)',
     modules.technical && '- [Technical module](references/technical.md) — code and technical docs',
     modules.academic && '- [Academic module](references/academic.md) — papers and formal research',
     modules.clinical &&
@@ -528,7 +552,10 @@ For severity tiers and false-positive guidance, read [Core patterns](references/
 Available reference files: ${availableReferences.join(', ')}.
 `;
 
-  return introduction;
+  return (
+    introduction +
+    '\n## Optional local verification\n\nFor medium- and high-stakes rewrites in a shell-capable host, invoke the local\nverify-rewrite.js CLI if installed. Preserve protected literals and explicitly\nreview claims, uncertainty, negation, and domain boundaries even when the\nstructural check passes. Calibrate voice from a consented corpus using\ncalibrate-voice.js, if available. Do not treat CV or punctuation as proof of\nauthorship. Host approvals and document privacy always take precedence.\n'
+  );
 }
 
 /**
@@ -550,6 +577,8 @@ function compile() {
       legal: readModule(MODULES.legal),
       reasoning: readModule(MODULES.reasoning),
       foio: readModule(MODULES.foio),
+      protection: readModule(MODULES.protection),
+      reader: readModule(MODULES.reader, true),
     };
 
     const skillVersion = extractFrontmatter(modules.core)?.version ?? '3.0.0';
@@ -571,6 +600,8 @@ function compile() {
     fs.mkdirSync(path.dirname(openaiMetadataPath), { recursive: true });
     fs.writeFileSync(openaiMetadataPath, buildOpenAiMetadata(), 'utf-8');
     console.log(`✓ Written: ${OUTPUT.openaiMetadata}`);
+    writeSkillCard();
+    console.log('✓ Written: SKILL_CARD.json');
 
     console.log('\n╔════════════════════════════════════════╗');
     console.log('║  ✓ Compilation Complete              ║');
