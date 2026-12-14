@@ -8,6 +8,11 @@ This file tracks all major tracks for the project. Each track has its own detail
 
 ## Active Tracks
 
+- [ ] **distribution-transition_20261129** (P1) - Qualify existing host installs,
+  GUI-to-CLI operations, update and rollback before retiring the generated delivery
+  surface. The canonical builder is already implemented.
+  [Track](./tracks/distribution-transition_20261129/index.md).
+
 - [~] **editorial-safety-invariants_20260811** (P0) - Claim-preservation
   invariants and remaining upstream v2.9 / stranded-pattern work.
   [#276](https://github.com/edithatogo/authentext/issues/276). Phase 1 is
@@ -259,8 +264,8 @@ Live self-improvement outputs (not a track): `conductor/self-improvement/`
 
 ---
 
-Last updated: 2026-08-11.
+Last updated: 2026-11-29.
 
-Active tracks: 5. Sequence is safety, then domain/citation; registry and
+Active work is listed above. Sequence is safety, then domain/citation; registry and
 quality can proceed in parallel after safety Phase 1 merges. Voice depends
 on the safety invariants.
