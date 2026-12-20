@@ -466,8 +466,7 @@ function compileProfessionalSkill(modules) {
     modules.governance && '- [Governance module](references/governance.md) — policy and compliance',
     modules.legal &&
       '- [Legal module](references/legal.md) — contracts, advice, and regulatory filings',
-    modules.creative &&
-      '- [Creative module](references/creative.md) — fiction and narrative prose',
+    modules.creative && '- [Creative module](references/creative.md) — fiction and narrative prose',
     modules.reasoning &&
       '- [Reasoning module](references/reasoning-failures.md) — reasoning failures and contradictions',
     modules.foio &&

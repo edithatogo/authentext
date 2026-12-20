@@ -65,10 +65,7 @@ test('academic clinical and legal modules refuse bibliographies and point at sou
     assert.match(source, /citeweft/i);
     // Different modules use slightly different refusal phrasing; the intent
     // must remain that reference-list work is refused locally.
-    assert.match(
-      source,
-      /Do not generate, complete, reformat|Generate, complete, or reformat/i
-    );
+    assert.match(source, /Do not generate, complete, reformat|Generate, complete, or reformat/i);
   }
 });
 
