@@ -1,0 +1,66 @@
+[
+  {
+    "id": "plain",
+    "source": "The estimate is provisional. More evidence is required.",
+    "expected": ["The estimate is provisional.", "More evidence is required."]
+  },
+  {
+    "id": "title",
+    "source": "Dr. Nguyen reviewed the evidence. The conclusion remains tentative.",
+    "expected": ["Dr. Nguyen reviewed the evidence.", "The conclusion remains tentative."]
+  },
+  {
+    "id": "technical-reference",
+    "source": "See Fig. 2 and Eq. 3. Results remain provisional.",
+    "expected": ["See Fig. 2 and Eq. 3.", "Results remain provisional."]
+  },
+  {
+    "id": "decimal",
+    "source": "The estimate was 1.25. It may change.",
+    "expected": ["The estimate was 1.25.", "It may change."]
+  },
+  {
+    "id": "initial",
+    "source": "A. Smith reviewed the report. The result is uncertain.",
+    "expected": ["A. Smith reviewed the report.", "The result is uncertain."]
+  },
+  {
+    "id": "quoted-sentence",
+    "source": "She wrote, “The effect may be small.” Further review is required.",
+    "expected": ["She wrote, “The effect may be small.”", "Further review is required."]
+  },
+  {
+    "id": "wrapped-line",
+    "source": "The estimated effect\nremains uncertain. The sample was small.",
+    "expected": ["The estimated effect\nremains uncertain.", "The sample was small."]
+  },
+  {
+    "id": "crlf-paragraphs",
+    "source": "The first claim is tentative.\r\n\r\nThe second claim is conditional.\r\nIt needs review.",
+    "expected": [
+      "The first claim is tentative.",
+      "The second claim is conditional.",
+      "It needs review."
+    ]
+  },
+  {
+    "id": "protected-inline",
+    "source": "The expression `x.y()` is unchanged. The interpretation is tentative.",
+    "expected": ["The expression         is unchanged.", "The interpretation is tentative."]
+  },
+  {
+    "id": "protected-block",
+    "source": "The claim may hold.\n\n```js\nconst x = \"Do not split.\";\n```\n\nThe source needs review.",
+    "expected": ["The claim may hold.", "The source needs review."]
+  },
+  {
+    "id": "cjk-boundaries",
+    "source": "观察有误。需要复核。",
+    "expected": ["观察有误。需要复核。"]
+  },
+  {
+    "id": "combining-and-emoji",
+    "source": "The café result is tentative. The note says 👩🏽‍💻 review is required.",
+    "expected": ["The café result is tentative.", "The note says 👩🏽‍💻 review is required."]
+  }
+]
