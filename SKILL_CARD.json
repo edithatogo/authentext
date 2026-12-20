@@ -27,10 +27,10 @@
     },
     {
       "path": "references/academic.md",
-      "sha256": "46598977ec4c6c9c3ae80e7a939d64b8f28d44a03c4df97f05ff69e2a471baae",
-      "bytes": 13917,
-      "words": 1691,
-      "estimatedTokens": 3480
+      "sha256": "839864016073d6ed87390fe8918adf9085de6cefe9537257669b0853942c952b",
+      "bytes": 13944,
+      "words": 1693,
+      "estimatedTokens": 3486
     },
     {
       "path": "references/clinical.md",
@@ -69,10 +69,10 @@
     },
     {
       "path": "references/legal.md",
-      "sha256": "076a9fa6ead7abdbe362ffd9535c2ffadc741264e4351c20163d4b76dd1e9d01",
-      "bytes": 4743,
+      "sha256": "a6044e08a437441cf10cb119df83a41edef67a2807ab850829a99843791b0de0",
+      "bytes": 4746,
       "words": 669,
-      "estimatedTokens": 1186
+      "estimatedTokens": 1187
     },
     {
       "path": "references/reader-fit.md",
