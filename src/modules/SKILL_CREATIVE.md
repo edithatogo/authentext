@@ -1,6 +1,6 @@
 ---
 module_id: creative
-version: 3.2.0
+version: 3.3.0
 description: Creative module for narrative prose and authorial voice
 applies_to: fiction, narrative non-fiction, profiles, speeches, personal essays
 severity_levels:
