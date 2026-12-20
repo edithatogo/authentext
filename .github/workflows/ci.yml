@@ -52,5 +52,12 @@ jobs:
           path: coverage/
           if-no-files-found: error
 
+      - name: Upload coverage to Codecov with OIDC
+        uses: codecov/codecov-action@0fb7174895f61a3b6b78fc075e0cd60383518dac # v5
+        with:
+          use_oidc: true
+          files: ./coverage/lcov.info
+          fail_ci_if_error: true
+
       - name: Verify sync outputs
         run: npm run check:sync
