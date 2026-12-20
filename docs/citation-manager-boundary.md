@@ -15,10 +15,10 @@ authority when one is present.
 
 **Citation authority (optional integration):**
 
-- [edithatogo/sourceright](https://github.com/edithatogo/sourceright) —
+- [edithatogo/sourceright](https://github.com/edithatogo/sourceright):
   reference triage and verification infrastructure (CSL canonicalisation,
   provider evidence, review queues, bibliography exports).
-- [edithatogo/citeweft](https://github.com/edithatogo/citeweft) — neutral,
+- [edithatogo/citeweft](https://github.com/edithatogo/citeweft): neutral,
   auditable scholarly document extraction core (span-preserving reference and
   citation-callout extraction). CiteWeft does not assert bibliographic truth.
 
