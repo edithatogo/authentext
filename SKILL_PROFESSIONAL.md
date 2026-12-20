@@ -19,6 +19,7 @@ Use this variant for technical, policy, academic, and client-facing prose. Keep 
 - [Clinical module](references/clinical.md) — health research and patient-safety prose
 - [Governance module](references/governance.md) — policy and compliance
 - [Legal module](references/legal.md) — contracts, advice, and regulatory filings
+- [Creative module](references/creative.md) — fiction and narrative prose
 - [Reasoning module](references/reasoning-failures.md) — reasoning failures and contradictions
 - [FOI-O editorial workflow](references/foio-editorial.md) — final manuscript pass and receipt
 
@@ -30,6 +31,7 @@ Use this variant for technical, policy, academic, and client-facing prose. Keep 
    * Health research or clinical-safety prose -> Core + Clinical, plus Academic or Governance as required
    * Policy, risk, or compliance writing -> Core + Governance
    * Legal-regulatory prose -> Core + Governance + Legal
+   * Creative or narrative prose -> Core + Creative
     * Reasoning failures or self-contradictions -> Core + Reasoning
     * FOI-O final manuscript editing -> Core + Academic + Governance + FOI-O
    * Otherwise -> Core only
@@ -86,7 +88,7 @@ Vary sentence rhythm with short and long lines. Use specific details instead of 
 
 For severity tiers and false-positive guidance, read [Core patterns](references/core-patterns.md) (sections **SEVERITY CLASSIFICATION** and **DETECTION GUIDANCE**).
 
-Available reference files: core-patterns.md, technical.md, academic.md, clinical.md, governance.md, legal.md, reasoning-failures.md, foio-editorial.md, technical-protection.md, reader-fit.md.
+Available reference files: core-patterns.md, technical.md, academic.md, clinical.md, governance.md, legal.md, creative.md, reasoning-failures.md, foio-editorial.md, technical-protection.md, reader-fit.md.
 
 ## Optional local verification
 
