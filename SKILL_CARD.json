@@ -138,6 +138,13 @@
       "estimatedTokens": 343
     },
     {
+      "path": "scripts/check-standardflow-integration.mjs",
+      "sha256": "d657d9cba3f01dac00b3d43630f020e2c520c0f25e9bf7f7d09bf2d43f95d10c",
+      "bytes": 4572,
+      "words": 547,
+      "estimatedTokens": 1143
+    },
+    {
       "path": "scripts/check-sync-clean.js",
       "sha256": "041de8a9f0a3b0881146c5d388515f26fee1fb63e8db7d8476441f1ad8e85d16",
       "bytes": 3013,
