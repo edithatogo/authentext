@@ -1,0 +1,394 @@
+{
+  "schema_version": "authentext.native-segmentation-comparison.v1",
+  "source_revision": "433c6eeb32e4ee07de329ba5a2fe135780717c2c",
+  "source_sha256": {
+    "scripts/lib/epistemic-discourse.js": "80b89b5945f60c01b8a043585c7d1add37506e49649a2e4a69ca40418b0a4976",
+    "scripts/lib/ast-shield.js": "7a7c4ef212da918d21ec32402f6a7e80ff72ed3b020272625045316c5c7bb584",
+    "fixtures.json": "6def41484e18664fc6126b8b0d95108dbc0d24e09801a0cadde533db66830710"
+  },
+  "runtime": {
+    "node": "24.24.0",
+    "icu": "78.3",
+    "unicode": "17.0"
+  },
+  "native_configuration": {
+    "locale": "en",
+    "granularity": "sentence"
+  },
+  "scope": "synthetic sentence-text and line-range compatibility only",
+  "excluded": [
+    "paragraph identifiers",
+    "clinical accuracy",
+    "entailment",
+    "authorship",
+    "performance",
+    "corpus accuracy"
+  ],
+  "decision": "retain_current_implementation",
+  "fixture_count": 12,
+  "matching_cases": 7,
+  "differences": ["title", "technical-reference", "initial", "wrapped-line", "cjk-boundaries"],
+  "cases": [
+    {
+      "id": "plain",
+      "matches": true,
+      "current": [
+        {
+          "text": "The estimate is provisional.",
+          "startLine": 1,
+          "endLine": 1
+        },
+        {
+          "text": "More evidence is required.",
+          "startLine": 1,
+          "endLine": 1
+        }
+      ],
+      "native": [
+        {
+          "text": "The estimate is provisional.",
+          "startLine": 1,
+          "endLine": 1
+        },
+        {
+          "text": "More evidence is required.",
+          "startLine": 1,
+          "endLine": 1
+        }
+      ]
+    },
+    {
+      "id": "title",
+      "matches": false,
+      "current": [
+        {
+          "text": "Dr. Nguyen reviewed the evidence.",
+          "startLine": 1,
+          "endLine": 1
+        },
+        {
+          "text": "The conclusion remains tentative.",
+          "startLine": 1,
+          "endLine": 1
+        }
+      ],
+      "native": [
+        {
+          "text": "Dr.",
+          "startLine": 1,
+          "endLine": 1
+        },
+        {
+          "text": "Nguyen reviewed the evidence.",
+          "startLine": 1,
+          "endLine": 1
+        },
+        {
+          "text": "The conclusion remains tentative.",
+          "startLine": 1,
+          "endLine": 1
+        }
+      ]
+    },
+    {
+      "id": "technical-reference",
+      "matches": false,
+      "current": [
+        {
+          "text": "See Fig. 2 and Eq. 3.",
+          "startLine": 1,
+          "endLine": 1
+        },
+        {
+          "text": "Results remain provisional.",
+          "startLine": 1,
+          "endLine": 1
+        }
+      ],
+      "native": [
+        {
+          "text": "See Fig. 2 and Eq.",
+          "startLine": 1,
+          "endLine": 1
+        },
+        {
+          "text": "3.",
+          "startLine": 1,
+          "endLine": 1
+        },
+        {
+          "text": "Results remain provisional.",
+          "startLine": 1,
+          "endLine": 1
+        }
+      ]
+    },
+    {
+      "id": "decimal",
+      "matches": true,
+      "current": [
+        {
+          "text": "The estimate was 1.25.",
+          "startLine": 1,
+          "endLine": 1
+        },
+        {
+          "text": "It may change.",
+          "startLine": 1,
+          "endLine": 1
+        }
+      ],
+      "native": [
+        {
+          "text": "The estimate was 1.25.",
+          "startLine": 1,
+          "endLine": 1
+        },
+        {
+          "text": "It may change.",
+          "startLine": 1,
+          "endLine": 1
+        }
+      ]
+    },
+    {
+      "id": "initial",
+      "matches": false,
+      "current": [
+        {
+          "text": "A. Smith reviewed the report.",
+          "startLine": 1,
+          "endLine": 1
+        },
+        {
+          "text": "The result is uncertain.",
+          "startLine": 1,
+          "endLine": 1
+        }
+      ],
+      "native": [
+        {
+          "text": "A.",
+          "startLine": 1,
+          "endLine": 1
+        },
+        {
+          "text": "Smith reviewed the report.",
+          "startLine": 1,
+          "endLine": 1
+        },
+        {
+          "text": "The result is uncertain.",
+          "startLine": 1,
+          "endLine": 1
+        }
+      ]
+    },
+    {
+      "id": "quoted-sentence",
+      "matches": true,
+      "current": [
+        {
+          "text": "She wrote, “The effect may be small.”",
+          "startLine": 1,
+          "endLine": 1
+        },
+        {
+          "text": "Further review is required.",
+          "startLine": 1,
+          "endLine": 1
+        }
+      ],
+      "native": [
+        {
+          "text": "She wrote, “The effect may be small.”",
+          "startLine": 1,
+          "endLine": 1
+        },
+        {
+          "text": "Further review is required.",
+          "startLine": 1,
+          "endLine": 1
+        }
+      ]
+    },
+    {
+      "id": "wrapped-line",
+      "matches": false,
+      "current": [
+        {
+          "text": "The estimated effect\nremains uncertain.",
+          "startLine": 1,
+          "endLine": 2
+        },
+        {
+          "text": "The sample was small.",
+          "startLine": 2,
+          "endLine": 2
+        }
+      ],
+      "native": [
+        {
+          "text": "The estimated effect",
+          "startLine": 1,
+          "endLine": 1
+        },
+        {
+          "text": "remains uncertain.",
+          "startLine": 2,
+          "endLine": 2
+        },
+        {
+          "text": "The sample was small.",
+          "startLine": 2,
+          "endLine": 2
+        }
+      ]
+    },
+    {
+      "id": "crlf-paragraphs",
+      "matches": true,
+      "current": [
+        {
+          "text": "The first claim is tentative.",
+          "startLine": 1,
+          "endLine": 1
+        },
+        {
+          "text": "The second claim is conditional.",
+          "startLine": 3,
+          "endLine": 3
+        },
+        {
+          "text": "It needs review.",
+          "startLine": 4,
+          "endLine": 4
+        }
+      ],
+      "native": [
+        {
+          "text": "The first claim is tentative.",
+          "startLine": 1,
+          "endLine": 1
+        },
+        {
+          "text": "The second claim is conditional.",
+          "startLine": 3,
+          "endLine": 3
+        },
+        {
+          "text": "It needs review.",
+          "startLine": 4,
+          "endLine": 4
+        }
+      ]
+    },
+    {
+      "id": "protected-inline",
+      "matches": true,
+      "current": [
+        {
+          "text": "The expression         is unchanged.",
+          "startLine": 1,
+          "endLine": 1
+        },
+        {
+          "text": "The interpretation is tentative.",
+          "startLine": 1,
+          "endLine": 1
+        }
+      ],
+      "native": [
+        {
+          "text": "The expression         is unchanged.",
+          "startLine": 1,
+          "endLine": 1
+        },
+        {
+          "text": "The interpretation is tentative.",
+          "startLine": 1,
+          "endLine": 1
+        }
+      ]
+    },
+    {
+      "id": "protected-block",
+      "matches": true,
+      "current": [
+        {
+          "text": "The claim may hold.",
+          "startLine": 1,
+          "endLine": 1
+        },
+        {
+          "text": "The source needs review.",
+          "startLine": 7,
+          "endLine": 7
+        }
+      ],
+      "native": [
+        {
+          "text": "The claim may hold.",
+          "startLine": 1,
+          "endLine": 1
+        },
+        {
+          "text": "The source needs review.",
+          "startLine": 7,
+          "endLine": 7
+        }
+      ]
+    },
+    {
+      "id": "cjk-boundaries",
+      "matches": false,
+      "current": [
+        {
+          "text": "观察有误。需要复核。",
+          "startLine": 1,
+          "endLine": 1
+        }
+      ],
+      "native": [
+        {
+          "text": "观察有误。",
+          "startLine": 1,
+          "endLine": 1
+        },
+        {
+          "text": "需要复核。",
+          "startLine": 1,
+          "endLine": 1
+        }
+      ]
+    },
+    {
+      "id": "combining-and-emoji",
+      "matches": true,
+      "current": [
+        {
+          "text": "The café result is tentative.",
+          "startLine": 1,
+          "endLine": 1
+        },
+        {
+          "text": "The note says 👩🏽‍💻 review is required.",
+          "startLine": 1,
+          "endLine": 1
+        }
+      ],
+      "native": [
+        {
+          "text": "The café result is tentative.",
+          "startLine": 1,
+          "endLine": 1
+        },
+        {
+          "text": "The note says 👩🏽‍💻 review is required.",
+          "startLine": 1,
+          "endLine": 1
+        }
+      ]
+    }
+  ]
+}
