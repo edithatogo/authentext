@@ -1,9 +1,7 @@
 #!/usr/bin/env node
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { unmaskDocument, ShieldError } from './lib/ast-shield.js';
-import { readUtf8, distinctPaths, writePrivate } from './lib/runtime-io.js';
+import { readUtf8, distinctPaths, writePrivate, isDirectExecution } from './lib/runtime-io.js';
 
 function main() {
   let json = false;
@@ -39,4 +37,4 @@ function main() {
     process.exitCode = error instanceof ShieldError ? 1 : 2;
   }
 }
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();
+if (isDirectExecution(import.meta.url)) main();

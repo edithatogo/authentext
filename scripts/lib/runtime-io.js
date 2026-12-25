@@ -2,6 +2,17 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { TextDecoder } from 'node:util';
+import { fileURLToPath } from 'node:url';
+
+// Canonicalise directory aliases without running a CLI when it is imported.
+export function isDirectExecution(moduleUrl, entry = process.argv[1]) {
+  if (!entry) return false;
+  try {
+    return fs.realpathSync(path.resolve(entry)) === fs.realpathSync(fileURLToPath(moduleUrl));
+  } catch {
+    return false;
+  }
+}
 
 export function readUtf8(file) {
   const stat = fs.lstatSync(file);

@@ -125,10 +125,10 @@
     },
     {
       "path": "scripts/calibrate-voice.js",
-      "sha256": "ebc29d283c5b95c5469d492e136d9ef84802f408e5299720f9fcd8aa82ee5fc7",
-      "bytes": 3351,
-      "words": 377,
-      "estimatedTokens": 838
+      "sha256": "64de2bd00a0005fcaa1b1f164e8c4a49c618d4f208a00058774a7aa89f6c62ee",
+      "bytes": 3376,
+      "words": 371,
+      "estimatedTokens": 844
     },
     {
       "path": "scripts/check-renovate-hosted.js",
@@ -286,10 +286,10 @@
     },
     {
       "path": "scripts/lib/frontier-text.js",
-      "sha256": "eae8276d3e12f2478609be6f747c4ee8c82a3941134a17144eaa0640ca3f6890",
-      "bytes": 8046,
-      "words": 1102,
-      "estimatedTokens": 2012
+      "sha256": "d591ba54998135cb71e9bfd07787f9721cd608ddfaa1a3425488d590eb9852c7",
+      "bytes": 8398,
+      "words": 1147,
+      "estimatedTokens": 2100
     },
     {
       "path": "scripts/lib/guidance-drift.js",
@@ -349,10 +349,10 @@
     },
     {
       "path": "scripts/lib/runtime-io.js",
-      "sha256": "d40170d4e12e87ad984d7cd45f12224e10ddb78bf4f9d10e0ff40c4b7fe26f59",
-      "bytes": 4045,
-      "words": 470,
-      "estimatedTokens": 1012
+      "sha256": "1b5fe88cfeb0ced9e495b8faf9395933055bb9a8e478f84713948cdf069542bc",
+      "bytes": 4404,
+      "words": 512,
+      "estimatedTokens": 1101
     },
     {
       "path": "scripts/lib/runtime-surface.js",
@@ -405,10 +405,10 @@
     },
     {
       "path": "scripts/mask-ast.js",
-      "sha256": "93d666d4fc8c5cadb6209ad9c350fc70b1a1b1811e7709935f0f61ece1205323",
-      "bytes": 1736,
-      "words": 181,
-      "estimatedTokens": 434
+      "sha256": "b5b812fe71b63f5fbdd7831e4a9178d60f11b76d788b8c9320a0494fd56ae577",
+      "bytes": 1664,
+      "words": 169,
+      "estimatedTokens": 416
     },
     {
       "path": "scripts/monitor-registry-distribution.js",
@@ -468,10 +468,10 @@
     },
     {
       "path": "scripts/unmask-ast.js",
-      "sha256": "e664346a7d6011188fc78d8f24fd1f5d5cf5b838dde8641eb6dd86c6e023e8da",
-      "bytes": 1669,
-      "words": 183,
-      "estimatedTokens": 418
+      "sha256": "147c4b356c49481a5df08b4665b8701dd52c68607fe9c8062ff34e1a9077d0ac",
+      "bytes": 1567,
+      "words": 166,
+      "estimatedTokens": 392
     },
     {
       "path": "scripts/validate-conductor.js",
@@ -517,10 +517,10 @@
     },
     {
       "path": "scripts/verify-rewrite.js",
-      "sha256": "fafe26131c94b6f2de14c4d32b6955a1658a330a6e912dd9c48f0dc7d6062843",
-      "bytes": 5369,
-      "words": 541,
-      "estimatedTokens": 1343
+      "sha256": "1e4acc06306ab4a76799806f3d5cf66f6e37d0730367f35b25934d95525d2529",
+      "bytes": 5964,
+      "words": 589,
+      "estimatedTokens": 1491
     }
   ]
 }

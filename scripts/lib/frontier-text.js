@@ -43,6 +43,10 @@ export function proseOnly(source) {
       fence = marker[1];
       continue;
     }
+    if (/^\s*\$\$[^\n]*\$\$\s*$/u.test(line)) {
+      out.push('');
+      continue;
+    }
     if (/^\s*\$\$\s*$/u.test(line)) {
       math = !math;
       continue;
@@ -52,6 +56,8 @@ export function proseOnly(source) {
   }
   return out
     .join('\n')
+    .replace(/\\\[[\s\S]*?\\\]/gu, ' ')
+    .replace(/\\\([\s\S]*?\\\)/gu, ' ')
     .replace(/\x60+[^\x60\n]*\x60+/gu, ' ')
     .replace(/!?\[[^\]]+\]\([^)]+\)/gu, ' ')
     .replace(/^\s*#{1,6}\s+/gmu, '')
@@ -129,9 +135,7 @@ export function metrics(source) {
   };
 }
 export function invariants(source) {
-  const lines = normalize(source)
-    .replace(/^---\n[\s\S]*?\n---(?:\n|$)/u, '')
-    .split('\n');
+  const lines = source.replace(/^---\r?\n[\s\S]*?\r?\n---(?:\r?\n|$)/u, '').split('\n');
   let fence = null,
     buf = [];
   const codeBlocks = [],
@@ -160,7 +164,7 @@ export function invariants(source) {
   let s = other.join('\n');
   const take = (re) => [...s.matchAll(re)].map((m) => m[0]);
   const inlineCode = take(/\x60+[^\x60\n]+\x60+/gu);
-  s = s.replace(/\x60+[^\x60\n]+\x60+/gu, ' ');
+  s = normalize(s.replace(/\x60+[^\x60\n]+\x60+/gu, ' '));
   const markdownLinks = take(/!?\[[^\]]+\]\([^)]+\)/gu);
   const urls = take(/https?:\/\/[^\s<>")\]]+/gu);
   const dois = take(/\b10\.\d{4,9}\/[-._;()/:A-Za-z0-9]+/gu);
@@ -223,12 +227,14 @@ export function multisetDiff(want, got) {
   for (const [s, n] of map) for (let j = 0; j < n; j++) added.push(s);
   return { missing, added };
 }
-export function parseArgs(args) {
+export function parseArgs(args, allowed = null) {
   const output = {};
   for (let i = 0; i < args.length; i++) {
     const arg = args[i];
     if (!arg.startsWith('--')) throw new Error('Unexpected positional argument');
     const name = arg.slice(2);
+    if (allowed && !allowed.includes(name)) throw new Error('Unknown option ' + arg);
+    if (Object.hasOwn(output, name)) throw new Error('Duplicate option ' + arg);
     if (['json', 'allow-code-edits', 'allow-modality-shift', 'dry-run'].includes(name))
       output[name] = true;
     else {
