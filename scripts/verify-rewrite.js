@@ -1,8 +1,7 @@
 #!/usr/bin/env node
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { inspectReaderContract } from './lib/reader-contract.js';
-import { readUtf8 } from './lib/runtime-io.js';
+import { readUtf8, isDirectExecution } from './lib/runtime-io.js';
 import { inspectDiscourse } from './lib/epistemic-discourse.js';
 import { metrics, invariants, multisetDiff, parseArgs } from './lib/frontier-text.js';
 
@@ -34,6 +33,14 @@ export function inspectRewrite(
   if (!['light', 'standard', 'deep'].includes(mode)) throw new Error('Invalid mode');
   if (profile !== null && profile.schemaVersion !== '1.0.0')
     throw new Error('Invalid profile version');
+  for (const value of [
+    profile?.constraints?.emDashPer1000Max,
+    profile?.metrics?.punctuationPer1000?.emDash,
+    profile?.metrics?.sentenceLength?.cv,
+  ]) {
+    if (value !== undefined && (typeof value !== 'number' || !Number.isFinite(value) || value < 0))
+      throw new Error('Invalid numeric profile constraint');
+  }
   const old = invariants(original),
     fresh = invariants(rewrite);
   const originalMetrics = metrics(original),
@@ -59,6 +66,13 @@ export function inspectRewrite(
       ? null
       : inspectReaderContract(original, rewrite, readerContract, { format });
   if (readerFit?.length.hardFailure) passed = false;
+  const cap =
+    profile?.constraints?.emDashPer1000Max ?? profile?.metrics?.punctuationPer1000?.emDash ?? 0;
+  if (
+    profile?.constraints?.emDashPer1000Max !== undefined &&
+    rewriteMetrics.punctuationPer1000.emDash > cap + 1e-9
+  )
+    passed = false;
   const mechanicallyPassed = passed;
   const inconclusive = discourse.alignmentIssues.length > 0;
   if (mode !== 'light' && inconclusive) passed = false;
@@ -85,8 +99,6 @@ export function inspectRewrite(
         'Sentence-length CV is below a heuristic review threshold; this is not an AI detector',
     });
   }
-  const cap =
-    profile?.constraints?.emDashPer1000Max ?? profile?.metrics?.punctuationPer1000?.emDash ?? 0;
   if (rewriteMetrics.punctuationPer1000.emDash > cap + 1e-9) {
     warnings.push({
       code: 'EM_DASH_DENSITY',
@@ -126,7 +138,17 @@ function readMetadata(file) {
 }
 function main() {
   try {
-    const a = parseArgs(process.argv.slice(2));
+    const a = parseArgs(process.argv.slice(2), [
+      'original',
+      'rewrite',
+      'profile',
+      'reader-contract',
+      'mode',
+      'json',
+      'allow-code-edits',
+      'allow-modality-shift',
+      'format',
+    ]);
     if (!a.original || !a.rewrite) throw new Error('Requires --original and --rewrite');
     const profile = a.profile ? readMetadata(a.profile) : null;
     const result = inspectRewrite(readUtf8(a.original), readUtf8(a.rewrite), {
@@ -150,4 +172,4 @@ function main() {
     process.exitCode = 2;
   }
 }
-if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();
+if (isDirectExecution(import.meta.url)) main();
