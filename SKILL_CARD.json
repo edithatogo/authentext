@@ -4,7 +4,7 @@
   "sourceRepository": "edithatogo/authentext",
   "tokenEstimator": "UTF-8 byte length divided by four; conservative approximation, not model tokenisation",
   "rootSkillTokenCeiling": 8500,
-  "rootSkillEstimatedTokens": 7181,
+  "rootSkillEstimatedTokens": 7217,
   "security": {
     "hiddenUnicodeControls": "rejected",
     "runtimeNetworkPrimitives": "rejected",
@@ -13,31 +13,31 @@
   "artifacts": [
     {
       "path": "SKILL.md",
-      "sha256": "52f2e407582e7fa90b707316c289f8dcc5e0bbf022862bdbfae9a826980b0bd6",
-      "bytes": 28721,
-      "words": 4261,
-      "estimatedTokens": 7181
+      "sha256": "d4be7356bc582d16b8a8d381295fe4fe1f5668e5224915cb3fae89ad11bfd1f3",
+      "bytes": 28865,
+      "words": 4279,
+      "estimatedTokens": 7217
     },
     {
       "path": "SKILL_PROFESSIONAL.md",
-      "sha256": "4969026ef55de2b330af5472f4059a5c35a1bf45b1cba69fe475d4c43284c7cf",
-      "bytes": 4918,
-      "words": 686,
-      "estimatedTokens": 1230
+      "sha256": "988c0b1ce266b9f585fa6c338fa7ad69e007a14fba781c5bc250f0615fb54323",
+      "bytes": 5059,
+      "words": 703,
+      "estimatedTokens": 1265
     },
     {
       "path": "references/academic.md",
-      "sha256": "3888ae7542d7abbbe470ca465db7bb886e5db8ad935247a1017d12591cbe8c61",
-      "bytes": 13636,
-      "words": 1654,
-      "estimatedTokens": 3409
+      "sha256": "839864016073d6ed87390fe8918adf9085de6cefe9537257669b0853942c952b",
+      "bytes": 13944,
+      "words": 1693,
+      "estimatedTokens": 3486
     },
     {
       "path": "references/clinical.md",
-      "sha256": "0a503060b91dacfcae900632c25475384aefa574762b0feb51e960513e72fae1",
-      "bytes": 5602,
-      "words": 771,
-      "estimatedTokens": 1401
+      "sha256": "af2c2aaba08b79b5e768f9816ad5e97283e593ce705b4791268028d98e352d65",
+      "bytes": 5679,
+      "words": 782,
+      "estimatedTokens": 1420
     },
     {
       "path": "references/core-patterns.md",
@@ -45,6 +45,13 @@
       "bytes": 56533,
       "words": 8269,
       "estimatedTokens": 14134
+    },
+    {
+      "path": "references/creative.md",
+      "sha256": "abae9fd8ad10df824f4d43ec248d7de8152e6249bfd95dcd952899d7d8023150",
+      "bytes": 5834,
+      "words": 831,
+      "estimatedTokens": 1459
     },
     {
       "path": "references/foio-editorial.md",
@@ -55,17 +62,17 @@
     },
     {
       "path": "references/governance.md",
-      "sha256": "639085a1d12f4b7747c02e48f04281a02cca569211467f7fbb2fe5f1e9af662f",
-      "bytes": 6655,
-      "words": 799,
-      "estimatedTokens": 1664
+      "sha256": "9e936bbb935e75cd542c433f6152c94233b4903dcb278cdaeb96062970d2ac9d",
+      "bytes": 6717,
+      "words": 809,
+      "estimatedTokens": 1680
     },
     {
       "path": "references/legal.md",
-      "sha256": "c0fc7d635281af144462d73bcba702a57eb7041f30b7247051a980f46f6e0a86",
-      "bytes": 4659,
-      "words": 659,
-      "estimatedTokens": 1165
+      "sha256": "a6044e08a437441cf10cb119df83a41edef67a2807ab850829a99843791b0de0",
+      "bytes": 4746,
+      "words": 669,
+      "estimatedTokens": 1187
     },
     {
       "path": "references/reader-fit.md",
@@ -138,11 +145,18 @@
       "estimatedTokens": 343
     },
     {
+      "path": "scripts/check-standardflow-integration.mjs",
+      "sha256": "d657d9cba3f01dac00b3d43630f020e2c520c0f25e9bf7f7d09bf2d43f95d10c",
+      "bytes": 4572,
+      "words": 547,
+      "estimatedTokens": 1143
+    },
+    {
       "path": "scripts/check-sync-clean.js",
-      "sha256": "041de8a9f0a3b0881146c5d388515f26fee1fb63e8db7d8476441f1ad8e85d16",
-      "bytes": 3013,
-      "words": 338,
-      "estimatedTokens": 754
+      "sha256": "a2ffcf48aed2f34e715e933c3191cc57e9f0e1a8edf61466c224b8b030453ea8",
+      "bytes": 3041,
+      "words": 341,
+      "estimatedTokens": 761
     },
     {
       "path": "scripts/check-upstream.js",
@@ -160,10 +174,10 @@
     },
     {
       "path": "scripts/compile-skill.js",
-      "sha256": "931bc93240b9169c53610e7037ccbec4f2631ce01722d27578c672c03ef1746e",
-      "bytes": 22304,
-      "words": 2534,
-      "estimatedTokens": 5576
+      "sha256": "20c3f869c8cfc7c68f037f42b1fdb01b45af865794094e2874fd22b61f49ddb8",
+      "bytes": 22754,
+      "words": 2584,
+      "estimatedTokens": 5689
     },
     {
       "path": "scripts/complete_workflow.js",
@@ -199,6 +213,13 @@
       "bytes": 21894,
       "words": 2614,
       "estimatedTokens": 5474
+    },
+    {
+      "path": "scripts/lib/citation-handoff.js",
+      "sha256": "a82f4642cd8e72b192059b7143b634bf816446b2806118780310fb82f3800aa9",
+      "bytes": 2883,
+      "words": 314,
+      "estimatedTokens": 721
     },
     {
       "path": "scripts/lib/conductor-reconciliation.js",
