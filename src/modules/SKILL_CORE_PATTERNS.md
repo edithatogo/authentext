@@ -125,11 +125,11 @@ Published-work research is metadata-only unless the user also grants a public fu
 
 ## Local rewrite verification
 
-Before editing Quarto, RMarkdown, Typst or TeX, or Markdown with citations or
-maths, read the protection reference. When the host permits local tools, run
-mask-ast.js, edit only unlocked prose, restore with unmask-ast.js, then run
-verify-rewrite.js. Keep lockfiles private. These conservative lexical checks
-are not a full parser, compiler or proof of semantic equivalence.
+Before editing technical formats (.qmd, .Rmd, .typ, .tex), or Markdown with
+citations or math, read the technical-protection.md reference.
+With authorised shell access, run mask-ast.js, edit only masked prose, then run
+unmask-ast.js before verify-rewrite.js. Keep tokens intact and lockfiles private.
+These scripts provide bounded lexical protection, not a complete native AST.
 
 In a shell-capable host with the Authentext local scripts installed, perform a
 bounded invariant check before returning a medium- or high-stakes rewrite.
@@ -141,7 +141,9 @@ or leave the passage for review. Never conceal the failed check.
 The structural report describes only detectable code, citation, link, identifier,
 number, and punctuation changes. A successful report does not establish
 semantic equivalence. Independently check negation, claim scope, attribution,
-factual support, clinical meaning, legal effect, and uncertainty. Sentence
+factual support, clinical meaning, legal effect, and uncertainty. Review epistemicDrift,
+polarityInversion, flatEntropySpans and alignmentIssues. A passing report never
+proves semantic equivalence. Sentence
 variation and punctuation are warnings, not authorship scores. Where the runtime
 scripts are unavailable, perform the normal careful manual review instead.
 
@@ -871,7 +873,7 @@ The system processes requests in under 100ms.
 
 ---
 
-_Module Version: 3.3.0_
+_Module Version: 3.2.0_
 _Last Updated: 2026-04-04_
 _Patterns: 40 (30 core + 4 local LLM variants + 3 upstream style 35-37 + 2 upstream refinements 38-39 + 1 grammar/register 40)_
 _Source: Wikipedia "Signs of AI writing" + Authentext community contributions + 2025-2026 LLM analysis_

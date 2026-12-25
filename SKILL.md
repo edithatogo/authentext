@@ -121,11 +121,11 @@ Published-work research is metadata-only unless the user also grants a public fu
 
 ## Local rewrite verification
 
-Before editing Quarto, RMarkdown, Typst or TeX, or Markdown with citations or
-maths, read the protection reference. When the host permits local tools, run
-mask-ast.js, edit only unlocked prose, restore with unmask-ast.js, then run
-verify-rewrite.js. Keep lockfiles private. These conservative lexical checks
-are not a full parser, compiler or proof of semantic equivalence.
+Before editing technical formats (.qmd, .Rmd, .typ, .tex), or Markdown with
+citations or math, read the technical-protection.md reference.
+With authorised shell access, run mask-ast.js, edit only masked prose, then run
+unmask-ast.js before verify-rewrite.js. Keep tokens intact and lockfiles private.
+These scripts provide bounded lexical protection, not a complete native AST.
 
 In a shell-capable host with the Authentext local scripts installed, perform a
 bounded invariant check before returning a medium- or high-stakes rewrite.
@@ -137,7 +137,9 @@ or leave the passage for review. Never conceal the failed check.
 The structural report describes only detectable code, citation, link, identifier,
 number, and punctuation changes. A successful report does not establish
 semantic equivalence. Independently check negation, claim scope, attribution,
-factual support, clinical meaning, legal effect, and uncertainty. Sentence
+factual support, clinical meaning, legal effect, and uncertainty. Review epistemicDrift,
+polarityInversion, flatEntropySpans and alignmentIssues. A passing report never
+proves semantic equivalence. Sentence
 variation and punctuation are warnings, not authorship scores. Where the runtime
 scripts are unavailable, perform the normal careful manual review instead.
 
@@ -211,6 +213,22 @@ Skip this section entirely for clinical, legal, regulatory, and submitted academ
 
 ---
 
+## Reader contract
+
+Before drafting or revising, establish who will read the output, what they
+already know, what they need to understand or decide, and the requested length.
+Read the reader-fit.md reference when context, accessibility,
+terminology, compression or output length matters. These are editorial needs,
+not clues about who wrote the source. Retain necessary specialist language.
+
+Use explicit word limits as constraints; keep approximate targets distinct from
+hard ceilings. Without a requested length, preserve the source's scale rather
+than expanding it automatically. A ceiling never authorises deletion of a
+material qualification or an invented explanation. Report an impossible budget.
+With shell access, pass an explicitly supplied local contract to
+`verify-rewrite.js --reader-contract <contract.json>`; its reader-fit findings
+remain advisory except for configured hard length constraints.
+
 ## Routing by task and content type
 
 Route in two stages. Do not load a content reference until both stages are
@@ -247,6 +265,8 @@ the material:
   [governance.md](references/governance.md).
 - Legal-regulatory prose (contracts, advice, affidavits, notices): read
   [legal.md](references/legal.md) with governance.
+- Creative or narrative prose: read
+  [creative.md](references/creative.md).
 - Claims with contradictions or reasoning failures: read
   [reasoning-failures.md](references/reasoning-failures.md).
 - FOI-O final manuscript editing after semantic and citation review: read
@@ -255,7 +275,7 @@ the material:
 
 Load more than one content reference only when the material genuinely crosses
 domains. Reasoning guidance supplements a content reference; it does not replace
-technical, academic, clinical, legal, or governance rules.
+technical, academic, clinical, legal, creative, or governance rules.
 
 For low-density or clearly human-authored prose, make only the smallest
 defensible edits.
@@ -264,15 +284,17 @@ defensible edits.
 
 Read these files for the full pattern catalog, examples, and remediation guidance:
 
-- [Scientific syntax protection and discourse checks](references/protection.md)
 - [Core patterns (40 patterns, before/after examples)](references/core-patterns.md)
+- [Reader context, terminology and length](references/reader-fit.md)
 - [Technical writing and literal preservation](references/technical.md)
 - [Academic and research prose](references/academic.md)
 - [Clinical and patient-safety prose](references/clinical.md)
 - [Policy, governance, and compliance prose](references/governance.md)
 - [Legal and regulatory prose](references/legal.md)
+- [Creative and narrative prose](references/creative.md)
 - [Reasoning failures and self-contradictions](references/reasoning-failures.md)
 - [FOI-O final editorial workflow and evidence receipt](references/foio-editorial.md)
+- [Technical syntax and discourse protection](references/technical-protection.md)
 
 Apply the relevant patterns from the selected reference files. This root skill
 keeps workflow, severity tiers, and detection guardrails; the references hold

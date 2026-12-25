@@ -7,7 +7,8 @@ const TARGET_FILES = [
   'SKILL.md',
   'SKILL_CARD.json',
   'references/foio-editorial.md',
-  'references/protection.md',
+  'references/technical-protection.md',
+  'references/reader-fit.md',
   'SKILL_PROFESSIONAL.md',
   'AGENTS.md',
   'README.md',
@@ -20,6 +21,7 @@ const TARGET_FILES = [
   'references/clinical.md',
   'references/governance.md',
   'references/legal.md',
+  'references/creative.md',
   'references/reasoning-failures.md',
 ];
 

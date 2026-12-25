@@ -1,32 +1,46 @@
 #!/usr/bin/env node
 import path from 'node:path';
+import { parseArgs } from 'node:util';
 import { maskDocument, ShieldError } from './lib/ast-shield.js';
-import { parseArgs } from './lib/frontier-text.js';
-import {
-  readUtf8,
-  assertDistinctPaths,
-  writePrivate,
-  isDirectExecution,
-} from './lib/local-file-io.js';
+import { readUtf8, distinctPaths, writePrivateBatch, isDirectExecution } from './lib/runtime-io.js';
 
-export function main(argv = process.argv.slice(2)) {
+function main() {
   try {
-    const args = parseArgs(argv, ['input', 'output', 'lockfile', 'format', 'json']);
-    if (!args.input || !args.output || !args.lockfile)
-      throw new Error('Requires --input, --output and --lockfile');
-    assertDistinctPaths([args.input], [args.output, args.lockfile]);
+    const { values } = parseArgs({
+      options: {
+        input: { type: 'string' },
+        output: { type: 'string' },
+        lockfile: { type: 'string' },
+        format: { type: 'string', default: 'auto' },
+      },
+      strict: true,
+    });
+    if (!values.input || !values.output || !values.lockfile)
+      throw new TypeError('Requires --input, --output and --lockfile');
+    distinctPaths([values.input, values.output, values.lockfile]);
     const format =
-      !args.format || args.format === 'auto'
-        ? path.extname(args.input).slice(1).toLowerCase()
-        : args.format;
-    const result = maskDocument(readUtf8(args.input), format);
-    writePrivate(args.lockfile, `${JSON.stringify(result.lockfile, null, 2)}\n`);
-    writePrivate(args.output, result.masked);
+      values.format === 'auto'
+        ? path.extname(values.input).slice(1).toLowerCase()
+        : values.format.toLowerCase();
+    const result = maskDocument(readUtf8(values.input), format);
+    writePrivateBatch([
+      { file: values.output, text: result.masked },
+      { file: values.lockfile, text: JSON.stringify(result.lockfile, null, 2) + '\n' },
+    ]);
     process.stdout.write(
-      `${JSON.stringify({ passed: true, format, protectedSpans: result.lockfile.locks.length, lockfileContainsPrivateText: true })}\n`
+      JSON.stringify({
+        passed: true,
+        format,
+        protectedSpans: result.lockfile.entries.length,
+        sourceSha256: result.lockfile.sourceSha256,
+        lockfileContainsPrivateSource: true,
+      }) + '\n'
     );
   } catch (error) {
-    process.stderr.write(`mask-ast: ${error.message}\n`);
+    process.stderr.write(
+      JSON.stringify({ passed: false, code: error.code ?? 'USAGE_OR_IO', message: error.message }) +
+        '\n'
+    );
     process.exitCode = error instanceof ShieldError ? 1 : 2;
   }
 }

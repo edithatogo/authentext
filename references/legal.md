@@ -143,7 +143,7 @@ Prefer the smaller edit. If either risk is present, leave the span and report it
 
 - Report omission-versus-invention for the edit set
 - Keep quotations and pinpoints exactly
-- Point citation verification at sourceright or citeweft when those tools are in scope; otherwise refuse bibliography work locally
+- Point citation verification at [sourceright](https://github.com/edithatogo/sourceright) or [citeweft](https://github.com/edithatogo/citeweft) when those tools are in scope; otherwise refuse bibliography work locally
 
 ### Don't
 
@@ -154,6 +154,6 @@ Prefer the smaller edit. If either risk is present, leave the span and report it
 
 ---
 
-_Module Version: 3.3.0_
+_Module Version: 3.2.0_
 _Last Updated: 2026-08-12_
 _Applies to: Contracts, advice, affidavits, notices, regulatory submissions_

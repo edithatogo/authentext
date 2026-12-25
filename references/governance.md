@@ -24,7 +24,7 @@ This module applies to governance writing: policies, risk assessments, complianc
 
 **When NOT to Apply:**
 
-- Creative writing
+- Creative writing (load [creative.md](creative.md) when that module is present)
 - Marketing materials
 - Informal communications
 
@@ -276,6 +276,6 @@ carve-out, and temporal locks. Do not rewrite `shall` as `must` from Pattern G1.
 
 ---
 
-_Module Version: 3.3.0_
+_Module Version: 3.2.0_
 _Last Updated: 2026-03-03_
 _Applies to: Policies, risk assessments, compliance docs, legal writing, regulatory submissions_

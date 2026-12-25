@@ -2,8 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 export const normalize = (s) => s.replace(/\r\n?/gu, '\n').normalize('NFC');
-// Document bytes are not normalised: code and lock spans require exact fidelity.
-export const readText = (p) => fs.readFileSync(p, 'utf8');
+export const readText = (p) => normalize(fs.readFileSync(p, 'utf8'));
 export function inputFiles(location) {
   const target = path.resolve(location);
   const stat = fs.lstatSync(target);
@@ -59,7 +58,6 @@ export function proseOnly(source) {
     .join('\n')
     .replace(/\\\[[\s\S]*?\\\]/gu, ' ')
     .replace(/\\\([\s\S]*?\\\)/gu, ' ')
-    .replace(/(?<!\\)\$[^$\n]+(?<!\\)\$/gu, ' ')
     .replace(/\x60+[^\x60\n]*\x60+/gu, ' ')
     .replace(/!?\[[^\]]+\]\([^)]+\)/gu, ' ')
     .replace(/^\s*#{1,6}\s+/gmu, '')
@@ -166,7 +164,7 @@ export function invariants(source) {
   let s = other.join('\n');
   const take = (re) => [...s.matchAll(re)].map((m) => m[0]);
   const inlineCode = take(/\x60+[^\x60\n]+\x60+/gu);
-  s = s.replace(/\x60+[^\x60\n]+\x60+/gu, ' ');
+  s = normalize(s.replace(/\x60+[^\x60\n]+\x60+/gu, ' '));
   const markdownLinks = take(/!?\[[^\]]+\]\([^)]+\)/gu);
   const urls = take(/https?:\/\/[^\s<>")\]]+/gu);
   const dois = take(/\b10\.\d{4,9}\/[-._;()/:A-Za-z0-9]+/gu);
@@ -186,17 +184,20 @@ export function invariants(source) {
   const pValues = [...s.matchAll(/\bp\s*(?:=|<|>|≤|≥)\s*[-+\u2212]?\d+(?:\.\d+)?/giu)].map(
     (m) => m[0]
   );
-  const currencies = [
-    ...s.matchAll(/(?:[$€£¥]|\b(?:USD|AUD|NZD|EUR|GBP))\s*[-+]?\d+(?:[.,]\d+)*/gu),
-  ].map((m) => m[0]);
-  const units = [
+  // Bounded lexical quantities. Values alone do not preserve a unit or currency.
+  const quantities = [
     ...s.matchAll(
-      /(?<![\p{L}\p{N}])[-+\u2212]?\d+(?:\.\d+)?\s*(?:mg|mcg|µg|μg|kg|g|mL|ml|L|mmol|mol|mmHg|cm|mm|km|m|IU|units?|hours?|days?|weeks?|months?|years?)\b/gu
+      /(?<![\p{L}\p{N}])[-+\u2212]?\d+(?:[.,]\d+)*\s*(?:micrograms?|milligrams?|kilograms?|grams?|mmol|[µμ]mol|mmHg|mcg|mg|kg|ng|[µμ]g|mL|ml|mSv|mGy|bpm|g|L)(?:\/(?:kg|mL|ml|L|day|h|min))*(?![\p{L}\p{N}])/gu
+    ),
+  ].map((m) => m[0]);
+  const currencies = [
+    ...s.matchAll(
+      /(?<![\p{L}\p{N}])(?:AUD|NZD|USD|EUR|GBP|CAD|CHF|JPY|CNY|INR|BRL|ZAR|A\$|NZ\$|US\$|\p{Sc})\s*[-+\u2212]?\d+(?:[.,]\d+)*|(?<![\p{L}\p{N}])[-+\u2212]?\d+(?:[.,]\d+)*\s*(?:AUD|NZD|USD|EUR|GBP|CAD|CHF|JPY|CNY|INR|BRL|ZAR)(?!\p{L})/gu
     ),
   ].map((m) => m[0]);
   const dates = [
     ...s.matchAll(
-      /\b(?:\d{1,2}\s+)?(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{1,4}(?:,?\s+\d{4})?\b/gu
+      /\b(?:\d{4}[-/]\d{1,2}[-/]\d{1,2}|\d{1,2}\s+(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{4})\b/gu
     ),
   ].map((m) => m[0]);
   return {
@@ -208,8 +209,8 @@ export function invariants(source) {
     citations,
     numbers,
     pValues,
+    quantities,
     currencies,
-    units,
     dates,
   };
 }
@@ -234,15 +235,7 @@ export function parseArgs(args, allowed = null) {
     const name = arg.slice(2);
     if (allowed && !allowed.includes(name)) throw new Error('Unknown option ' + arg);
     if (Object.hasOwn(output, name)) throw new Error('Duplicate option ' + arg);
-    if (
-      [
-        'json',
-        'allow-code-edits',
-        'dry-run',
-        'allow-duplicate-cites',
-        'allow-modality-shift',
-      ].includes(name)
-    )
+    if (['json', 'allow-code-edits', 'allow-modality-shift', 'dry-run'].includes(name))
       output[name] = true;
     else {
       if (!args[i + 1] || args[i + 1].startsWith('--')) throw new Error('Missing ' + arg);

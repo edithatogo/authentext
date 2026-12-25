@@ -193,7 +193,7 @@ test('solo-maintainer contribution context is current and reviewer-neutral', () 
 test('external dependency and coverage integrations fail closed', () => {
   const renovate = JSON.parse(fs.readFileSync(path.join(ROOT, 'renovate.json'), 'utf8'));
   assert.ok(renovate.extends.includes('github>edithatogo/renovate-config'));
-  assert.ok(fs.existsSync(path.join(ROOT, '.github', 'dependabot.yml')));
+  assert.ok(!fs.existsSync(path.join(ROOT, '.github', 'dependabot.yml')));
 
   const ci = parseYaml(fs.readFileSync(path.join(WORKFLOW_DIR, 'ci.yml'), 'utf8'));
   assert.equal(ci.jobs.test.permissions?.['id-token'], 'write');

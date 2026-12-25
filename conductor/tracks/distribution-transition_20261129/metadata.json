@@ -1,0 +1,25 @@
+{
+  "track_id": "distribution-transition_20261129",
+  "title": "Distribution transition qualification",
+  "description": "Qualify existing host consumers, CLI action parity and rollback before retiring the generated distribution surface.",
+  "type": "chore",
+  "priority": "P1",
+  "status": "planned",
+  "created_at": "2026-11-29",
+  "updated_at": "2026-11-29",
+  "depends_on": [
+    "agent-registry-plugin-distribution_20260802"
+  ],
+  "owned_paths": [
+    "conductor/tracks/distribution-transition_20261129/",
+    "conductor/index.md",
+    "conductor/tracks.md"
+  ],
+  "evidence_level": "source_audited_consumer_acceptance_pending",
+  "external_gates": [
+    "Current hosted checks",
+    "Native host installation and CLI parity",
+    "Clean upgrade and rollback",
+    "Release and channel ownership"
+  ]
+}

@@ -1,39 +1,39 @@
 #!/usr/bin/env node
+import { parseArgs } from 'node:util';
 import { unmaskDocument, ShieldError } from './lib/ast-shield.js';
-import { parseArgs } from './lib/frontier-text.js';
-import {
-  readUtf8,
-  assertDistinctPaths,
-  writePrivate,
-  isDirectExecution,
-} from './lib/local-file-io.js';
+import { readUtf8, distinctPaths, writePrivate, isDirectExecution } from './lib/runtime-io.js';
 
-export function main(argv = process.argv.slice(2)) {
+function main() {
+  let json = false;
   try {
-    const args = parseArgs(argv, [
-      'input',
-      'output',
-      'lockfile',
-      'original',
-      'json',
-      'allow-duplicate-cites',
-    ]);
-    if (!args.input || !args.output || !args.lockfile)
-      throw new Error('Requires --input, --output and --lockfile');
-    assertDistinctPaths(
-      [args.input, args.lockfile, ...(args.original ? [args.original] : [])],
-      [args.output]
-    );
-    const result = unmaskDocument(readUtf8(args.input), JSON.parse(readUtf8(args.lockfile)), {
-      allowDuplicateCites: args['allow-duplicate-cites'] === true,
-      original: args.original ? readUtf8(args.original) : null,
+    const { values } = parseArgs({
+      options: {
+        input: { type: 'string' },
+        output: { type: 'string' },
+        lockfile: { type: 'string' },
+        json: { type: 'boolean' },
+        'allow-duplicate-cites': { type: 'boolean' },
+        'source-sha256': { type: 'string' },
+      },
+      strict: true,
     });
-    writePrivate(args.output, result.text);
+    json = values.json === true;
+    if (!values.input || !values.output || !values.lockfile)
+      throw new TypeError('Requires --input, --output and --lockfile');
+    distinctPaths([values.input, values.output, values.lockfile]);
+    const result = unmaskDocument(readUtf8(values.input), JSON.parse(readUtf8(values.lockfile)), {
+      allowDuplicateCites: values['allow-duplicate-cites'],
+      expectedSourceSha256: values['source-sha256'],
+    });
+    writePrivate(values.output, result.text);
     const receipt = { ...result };
     delete receipt.text;
-    process.stdout.write(`${JSON.stringify(receipt)}\n`);
+    process.stdout.write(JSON.stringify(receipt, null, json ? 0 : 2) + '\n');
   } catch (error) {
-    process.stderr.write(`unmask-ast: ${error.message}\n`);
+    const message =
+      JSON.stringify({ passed: false, code: error.code ?? 'USAGE_OR_IO', message: error.message }) +
+      '\n';
+    (json ? process.stdout : process.stderr).write(message);
     process.exitCode = error instanceof ShieldError ? 1 : 2;
   }
 }

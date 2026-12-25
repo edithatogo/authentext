@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 import fs from 'node:fs';
 import path from 'node:path';
-import { inputFiles, readText, metrics, parseArgs } from './lib/frontier-text.js';
-import { assertDistinctPaths, writePrivate, isDirectExecution } from './lib/local-file-io.js';
+import { inputFiles, metrics, parseArgs } from './lib/frontier-text.js';
+import { readUtf8, distinctPaths, writePrivate, isDirectExecution } from './lib/runtime-io.js';
 
 function numericDelta(author, comparison) {
   if (typeof author === 'number' && typeof comparison === 'number') return author - comparison;
@@ -64,11 +64,10 @@ function main() {
         .filter(Boolean);
       if (mismatches.length) throw new Error('Paired files must share relative paths');
     }
-    const profile = calibrate(corpusPaths.map(readText), {
-      flattened: otherPaths?.map(readText) ?? null,
+    distinctPaths([...new Set([...corpusPaths, ...(otherPaths ?? [])]), a.output]);
+    const profile = calibrate(corpusPaths.map(readUtf8), {
+      flattened: otherPaths?.map(readUtf8) ?? null,
     });
-    fs.mkdirSync(path.dirname(path.resolve(a.output)), { recursive: true });
-    assertDistinctPaths([...new Set([...corpusPaths, ...(otherPaths ?? [])])], [a.output]);
     writePrivate(a.output, JSON.stringify(profile, null, 2) + '\n');
     process.stdout.write(
       JSON.stringify({

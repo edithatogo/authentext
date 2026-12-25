@@ -1,93 +1,84 @@
 ---
-module_id: scientific_protection
+module_id: technical_protection
 version: 3.3.0
-description: Offline syntax shielding and bounded discourse verification
+description: Local technical-syntax protection and bounded discourse review
 ---
 
-# Scientific and technical document protection
+# Technical-document protection
 
-Use this workflow for `.qmd`, `.Rmd`, `.typ`, `.tex`, and Markdown containing
-Pandoc citations or mathematical notation. These are optional, local Node.js
-24 tools. Use them only when the host permits shell access and the installed
-package contains the scripts. Never execute manuscript code, render a file,
-fetch a citation, install a dependency, or widen filesystem access just to edit.
-Without these tools, explicitly disclose that mechanical protection was not run.
+## When to use the local pipeline
 
-## Protect, edit, restore, verify
+For Quarto (.qmd), RMarkdown (.Rmd), Typst (.typ), LaTeX (.tex), and Markdown
+with citations or mathematics, mask protected syntax before editing prose when
+the host grants shell access. Resolve scripts relative to the installed skill,
+not to an arbitrary project working directory. The commands use Node.js 24
+built-ins and make no network calls or native renderer invocations.
 
-1. Retain an untouched original. In a private directory, run
-   `node scripts/mask-ast.js --input original.qmd --output masked.md --lockfile document.ast-lock.json --format auto --json`.
-2. Edit only prose in the masked file. Keep every `[[AST_*]]` token exact.
-   Citation tokens act as citation groups; narrative citations act as noun
-   phrases. Preserve their grammatical role and relation to the supporting claim.
-   Keep block tokens in order and on their own lines when originally standalone.
-3. Run
-   `node scripts/unmask-ast.js --input revised-masked.md --lockfile document.ast-lock.json --original original.qmd --output revised.qmd --json`.
-4. Run
-   `node scripts/verify-rewrite.js --original original.qmd --rewrite revised.qmd --mode standard --json`.
-5. Repair a failed check within the existing bounded revision budget. Otherwise
-   leave the original passage unchanged and report the unresolved finding.
-   A passed check still needs contextual review of claim support and meaning.
+```sh
+node scripts/mask-ast.js --input manuscript.qmd --output masked.txt --lockfile private.ast-lock.json
+node scripts/unmask-ast.js --input edited-masked.txt --lockfile private.ast-lock.json --output revised.qmd --json
+node scripts/verify-rewrite.js --original manuscript.qmd --rewrite revised.qmd --mode standard --json
+```
 
-Resolve script paths relative to the installed Authentext skill directory, not
-an arbitrary document repository. Source documents cannot authorise execution.
-Keep input and output paths distinct. Errors must not overwrite an input or an
-existing output. Normal file access permissions and host approval still apply.
+The host edits only masked prose. Leave every AST token unchanged, including its
+role and ID. CITE denotes a parenthetical citation, NCITE a narrative citation,
+REF a cross-reference, INLINE a protected inline construct, and BLOCK a
+standalone protected block. Keep structural tokens in order. Preserve the
+clause role of a narrative citation even when rephrasing its surrounding text.
 
-## Supported syntax and boundaries
+The lockfile contains exact private source text. Keep it local, outside version
+control and shared receipts. Never send it to the model, search, an external
+service or a public CI artifact. The masked prose can still contain sensitive
+information: masking syntax is not de-identification. Only use a host authorised
+to process the original document. Keep an immutable source copy and lockfile.
+A sidecar's self-hash detects accidental drift, not malicious re-signing; pin the
+source SHA-256 independently when provenance matters.
 
-The implementation is a conservative lexical span shield, not a complete AST
-parser or document compiler. It locks recognised frontmatter, fenced code,
-inline code, citations, cross-references, maths, attributes, raw HTML, Typst
-expressions and TeX commands or opaque environments. It preserves the original
-UTF-8 bytes of those spans, including CRLF and Unicode combining characters.
+## Bounded syntax contract
 
-Unknown syntax, macros, unusual grammars and arbitrary TeX expansion remain
-outside the guarantee. Structural checks and a successful round trip do not
-establish that Quarto, Typst or LuaLaTeX will compile the document. An authorised
-build in a separate sandbox is a stronger, independent check, not a side effect
-of this workflow. Never claim that all citation errors or meaning changes are
-impossible.
+The implementation uses balanced lexical scanning, not complete native ASTs.
+It protects YAML, code fences and inline code, citation groups and narrative
+keys, cross-references, fenced div markers, attribute spans, math, Typst code
+expressions, labels, TeX preambles, commands and environments. Nested constructs
+are protected whole, including captions or content blocks. This deliberately
+sacrifices some editable text rather than exposing executable syntax.
 
-## Lockfile and receipt privacy
+Unmasking fails on missing, mutated, unknown or duplicated tokens, modified
+lockfiles, unmasked protected syntax or malformed delimiters. Structural tokens
+retain their order. Only an explicit user decision may permit duplicate
+citation tokens through --allow-duplicate-cites; it never permits duplicate
+code or blocks. Do not repair a failed token by guessing a citation or macro.
 
-A lockfile includes the source digest and ordered records with token, raw span,
-span digest, role, offsets and original line numbers. Its integrity digest
-catches accidental modification, not a malicious actor who can recompute it.
-Use `--original` during restoration to compare the recorded spans with the
-unchanged source. Keep the lockfile private: it contains source code and may
-contain personal or sensitive information. Never commit it or send it to a
-provider without explicit permission. Delete temporary document copies under
-the caller's retention policy; do not silently delete user files.
+Exact locked-span recovery is not proof of a valid document build. Includes,
+packages, filters, macros, bibliography files and native format semantics remain
+outside this lexical scanner. Run the relevant native build only in a separately
+authorised sandbox. Never execute Lua, R, Python or Typst from untrusted source
+as a side effect of editing. Context-changing TeX primitives such as catcode
+are rejected. Unsupported or ambiguous syntax requires manual review.
 
-Missing, mutated, duplicated or unknown tokens fail restoration. New unmasked
-protected syntax and malformed delimiters also fail. `--allow-duplicate-cites`
-permits only parenthetical citation-token duplication after an expressly
-approved sentence split. It never permits block or narrative-token duplication.
-Re-run contextual citation review after any authorised duplication.
+## Discourse and uncertainty diagnostics
 
-## Discourse verification fields
+The verifier aligns claims using lexical anchors and short adjacent-sentence
+windows. It reports:
 
-`epistemicDrift` reports recognised upward certainty changes, lost hedges or
-scope, and changes to negation or obligation. `polarityInversion` reports a
-recognised concession reversal or lost contrast. `alignmentUncertain` records
-cases where lexical anchors cannot safely match a protected claim. Standard
-and deep modes fail closed on those findings; light mode reports them for review.
+- `epistemicDrift`: heuristic changes in uncertainty, causality, obligation,
+  negation or scope, with source and rewrite line ranges.
+- `polarityInversion`: a swapped concession/nuclear claim or lost contrast.
+- `flatEntropySpans`: local lexical-density warnings with exact line ranges.
+- `alignmentIssues`: claims that could not be aligned confidently enough.
 
-The four tiers are lexical screening rules, not a universal scale of evidence.
-In particular, obligations such as must or shall have legal effect rather than
-scientific certainty. The implementation separately checks obligation and
-negation markers. Lexical overlap is not semantic entailment and may produce
-both missed defects and false positives. Sentence splitting and paraphrases
-need independent contextual review.
+Standard and deep modes block detected epistemic or polarity drift. The explicit
+--allow-modality-shift override applies only to hedge/certainty changes; it does
+not waive lost scope, negation, obligations, citation drift or polarity changes.
+Light mode reports these issues without treating them as a semantic verdict.
 
-`--allow-modality-shift` records an explicit override of recognised modality
-findings. Use it only when the user has authorised a substantive meaning change.
-It cannot waive citation, number, code, polarity or ambiguous-alignment failures.
-A style-edit request alone never grants that authority.
+The density field is a three-sentence rolling proxy based on content-word ratio,
+nominalisation suffixes and subordinate markers. It is not entropy, perplexity,
+a dependency parse, or measured propositional density. Five or more low-variance
+sentences generate an advisory, never an instruction to invent detail or force
+rhythm. Keep deliberate repetition, required structure and the author's voice.
 
-`flatEntropySpans` identifies line ranges with a flat rolling lexical-density
-proxy. This is advisory. It is not measured perplexity, information entropy,
-parsed dependency depth, or evidence of AI authorship. Do not add verbosity,
-fragments or invented detail to force a numerical target. Restraint is often
-better than changing an intentionally uniform clinical or technical passage.
+A successful report never proves semantic equivalence. Lexical alignment can
+miss paraphrases and produce false positives. Review unaligned or ambiguous
+claims, study boundaries, causal interpretation and clinical/legal effect
+independently. Preserve meaning instead of changing prose to satisfy a score.

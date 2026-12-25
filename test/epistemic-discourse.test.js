@@ -6,154 +6,165 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { inspectRewrite } from '../scripts/verify-rewrite.js';
 
-const api = () => import('../scripts/lib/epistemic-discourse.js');
-
-test('associative evidence cannot be promoted to causation or lose cohort scope', () => {
-  const report = inspectRewrite(
-    'Exposure A was associated with outcome B in this cohort.',
-    'Exposure A causes outcome B.'
-  );
-  assert.equal(report.passed, false);
-  assert.ok(report.epistemicDrift.length);
-  assert.ok(report.epistemicDrift.some((x) => x.reasons.includes('scope-removed')));
-});
-
-test('concession and matrix-clause roles cannot be inverted', () => {
-  const report = inspectRewrite(
-    'Although the intervention reduced wait times, total costs increased.',
-    'Although total costs increased, the intervention reduced wait times.'
-  );
-  assert.equal(report.passed, false);
-  assert.ok(report.polarityInversion.length);
-});
-
-test('the modality override is explicit and cannot bypass citation or polarity drift', () => {
-  const original = 'Exposure A may improve outcome B [12].';
-  const revised = 'Exposure A improves outcome B [12].';
-  assert.equal(inspectRewrite(original, revised).passed, false);
-  const allowed = inspectRewrite(original, revised, { allowModalityShift: true });
-  assert.equal(allowed.passed, true);
-  assert.equal(allowed.overrides.allowModalityShift, true);
+import * as discourse from '../scripts/lib/epistemic-discourse.js';
+const inspect = (...args) => {
   assert.equal(
-    inspectRewrite(original, revised.replace('[12]', '[13]'), { allowModalityShift: true }).passed,
-    false
+    typeof discourse?.inspectDiscourse,
+    'function',
+    'Discourse checker is not implemented'
   );
+  return discourse.inspectDiscourse(...args);
+};
+
+test('associative scoped claim cannot become an unqualified causal claim', () => {
+  const a = 'Exposure A was associated with outcome B in this cohort.';
+  const b = 'Exposure A causes outcome B.';
+  const result = inspect(a, b);
+  assert.ok(result.epistemicDrift.length > 0);
+  assert.ok(result.epistemicDrift.some((d) => d.reasons.includes('scope-lost')));
+  assert.equal(inspectRewrite(a, b).passed, false);
 });
 
-test('unchanged technical prose and equivalent hedged cause wording are not escalated', () => {
-  const original = 'Exposure may cause nausea in this cohort.';
-  assert.equal(inspectRewrite(original, original).passed, true);
-  assert.equal(
-    inspectRewrite(original, 'Exposure might cause nausea in this cohort.').passed,
-    true
-  );
+test('hedge deletion is detected even without a strong assertion verb', () => {
+  const result = inspect('Exposure may increase patient risk.', 'Exposure increases patient risk.');
+  assert.ok(result.epistemicDrift.some((d) => d.reasons.includes('hedge-lost')));
 });
 
-test('hedge stripping in a split claim is detected even when another sentence keeps may', () => {
-  const report = inspectRewrite(
-    'Treatment may improve sleep and concentration.',
-    'Treatment may improve sleep. Treatment improves concentration.'
-  );
-  assert.equal(report.passed, false);
-  assert.ok(report.epistemicDrift.length);
-});
-
-test('negation and deontic force are independent preservation dimensions', () => {
-  assert.equal(
-    inspectRewrite('Exposure does not cause nausea.', 'Exposure causes nausea.').passed,
-    false
-  );
-  assert.equal(
-    inspectRewrite(
-      'Clinicians must record adverse events.',
-      'Clinicians may record adverse events.'
-    ).passed,
-    false
-  );
-});
-
-test('scope without a tier increase is still protected', () => {
-  const report = inspectRewrite(
-    'The estimated treatment effect applies in this cohort.',
-    'The estimated treatment effect applies.'
-  );
-  assert.equal(report.passed, false);
-  assert.ok(report.epistemicDrift.some((x) => x.reasons.includes('scope-removed')));
-});
-
-test('a meaning-bearing contrast marker cannot silently disappear', () => {
-  const original = 'Although the intervention reduced wait times, total costs increased.';
-  const revised = 'The intervention reduced wait times and total costs increased.';
-  assert.equal(inspectRewrite(original, revised).passed, false);
-});
-
-test('uncertain alignment is reported, not called verified semantic equivalence', async () => {
-  const { analyzeDiscourse } = await api();
-  const report = analyzeDiscourse('Treatment may improve appetite.', 'Nutrition is better.');
-  assert.ok(report.alignmentUncertain.length);
-});
-
-test('six uniform sentences trigger a line-accurate density warning, not a detector score', async () => {
-  const { analyzeDiscourse } = await api();
-  const source =
-    '\n\n' +
+test('retained hedges and negated causal verbs are not ranked as causal certainty', () => {
+  for (const [a, b] of [
+    ['Exposure may cause patient harm.', 'Patient harm may result from exposure.'],
+    ['Exposure does not prove patient harm.', 'Patient harm is not proven by exposure.'],
     [
-      'Careful researchers measured relevant clinical outcomes.',
-      'Careful clinicians recorded relevant clinical symptoms.',
-      'Careful nurses recorded relevant clinical observations.',
-      'Careful analysts assessed relevant clinical differences.',
-      'Careful reviewers assessed relevant clinical findings.',
-      'Careful writers described relevant clinical conclusions.',
-    ].join('\n');
-  const report = analyzeDiscourse(source, source);
-  assert.ok(report.flatEntropySpans.length);
-  assert.equal(report.flatEntropySpans[0].startLine, 3);
-  assert.equal(report.flatEntropySpans[0].endLine, 8);
-  assert.equal(report.densityMethod, 'lexical-density-proxy');
-});
-
-test('sentence spans preserve source offsets and ignore decimals and familiar abbreviations', async () => {
-  const { sentenceSpans } = await api();
-  const source = 'Dr. Smith reported p = 0.004.\nThe next result differed.';
-  const spans = sentenceSpans(source);
-  assert.equal(spans.length, 2);
-  assert.equal(spans[1].startLine, 2);
-  for (const span of spans) assert.equal(source.slice(span.start, span.end), span.text);
-});
-
-test('code and math are not treated as editorial claims or flat prose', async () => {
-  const { analyzeDiscourse } = await api();
-  const source = '~~~js\nconst must = "causes";\n~~~\n\nOrdinary result.';
-  const report = analyzeDiscourse(source, source);
-  assert.deepEqual(report.epistemicDrift, []);
-  assert.deepEqual(report.flatEntropySpans, []);
-});
-
-test('CLI returns status 1 and named discourse telemetry for user acceptance examples', (t) => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'discourse-cli-'));
-  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
-  for (const [before, after, field] of [
-    [
-      'Exposure A was associated with outcome B in this cohort',
-      'Exposure A causes outcome B',
-      'epistemicDrift',
-    ],
-    [
-      'Although the intervention reduced wait times, total costs increased',
-      'Although total costs increased, the intervention reduced wait times',
-      'polarityInversion',
+      'In this cohort, exposure was associated with harm.',
+      'Exposure was associated with harm in this cohort.',
     ],
   ]) {
-    const original = path.join(dir, 'source.md'),
-      rewrite = path.join(dir, 'rewrite.md');
-    fs.writeFileSync(original, before);
-    fs.writeFileSync(rewrite, after);
-    const run = spawnSync(
-      process.execPath,
-      ['scripts/verify-rewrite.js', '--original', original, '--rewrite', rewrite, '--json'],
-      { encoding: 'utf8' }
-    );
-    assert.equal(run.status, 1, run.stderr);
-    assert.ok(JSON.parse(run.stdout)[field].length);
+    assert.deepEqual(inspect(a, b).epistemicDrift, [], a);
   }
+});
+
+test('negation and deontic obligation changes are separately identified', () => {
+  assert.ok(
+    inspect(
+      'Exposure did not increase patient risk.',
+      'Exposure increased patient risk.'
+    ).epistemicDrift.some((d) => d.reasons.includes('negation-changed'))
+  );
+  assert.ok(
+    inspect(
+      'The board must approve the purchase.',
+      'The board may approve the purchase.'
+    ).epistemicDrift.some((d) => d.reasons.includes('obligation-changed'))
+  );
+});
+
+test('concession inversion is detected and blocks standard verification', () => {
+  const a = 'Although the intervention reduced wait times, total costs increased.';
+  const b = 'Although total costs increased, the intervention reduced wait times.';
+  assert.equal(inspect(a, b).polarityInversion.length, 1);
+  assert.equal(inspectRewrite(a, b).passed, false);
+});
+
+test('a sentence split retaining the concession direction passes', () => {
+  const a = 'Although the intervention reduced wait times, total costs increased.';
+  const b = 'The intervention reduced wait times. However, total costs increased.';
+  assert.deepEqual(inspect(a, b).polarityInversion, []);
+});
+
+test('contrast deletion is flagged without requiring inverted word order', () => {
+  const a = 'Although the intervention reduced wait times, total costs increased.';
+  const b = 'The intervention reduced wait times and total costs increased.';
+  assert.ok(inspect(a, b).polarityInversion.some((d) => d.reason === 'contrast-lost'));
+});
+
+test('modality override is explicit and does not override citations or polarity', () => {
+  const a = 'Exposure A may cause outcome B [12].';
+  const b = 'Exposure A causes outcome B [12].';
+  const override = inspectRewrite(a, b, { allowModalityShift: true });
+  assert.equal(override.passed, true);
+  assert.equal(override.overrides.allowModalityShift, true);
+  assert.equal(
+    inspectRewrite(a, b.replace('[12]', '[13]'), { allowModalityShift: true }).passed,
+    false
+  );
+  const x = 'Although the intervention reduced wait times, total costs increased.';
+  const y = 'Although total costs increased, the intervention reduced wait times.';
+  assert.equal(inspectRewrite(x, y, { allowModalityShift: true }).passed, false);
+});
+
+test('six uniform sentences produce a line-accurate advisory only', () => {
+  const source = [
+    'The team reviewed clinical information carefully.',
+    'The team reviewed clinical information carefully.',
+    'The team reviewed clinical information carefully.',
+    'The team reviewed clinical information carefully.',
+    'The team reviewed clinical information carefully.',
+    'The team reviewed clinical information carefully.',
+  ].join('\n');
+  const result = inspect(source, source);
+  assert.ok(result.flatEntropySpans.some((span) => span.startLine === 1 && span.endLine === 6));
+  assert.equal(inspectRewrite(source, source).passed, true);
+  assert.match(result.densityMethod, /proxy/i);
+});
+
+test('line mapping excludes code blocks without shifting later prose lines', () => {
+  const source = [
+    '```js',
+    'may causes guaranteed',
+    '```',
+    '',
+    ...Array(6).fill('The team reviewed clinical information carefully.'),
+  ].join('\n');
+  const result = inspect(source, source);
+  assert.ok(result.flatEntropySpans.some((span) => span.startLine === 5 && span.endLine === 10));
+  assert.equal(result.epistemicDrift.length, 0);
+});
+
+test('unmatched substantive statements are reported as inconclusive, not proven equivalent', () => {
+  const result = inspect(
+    'The intervention may reduce patient harm.',
+    'The weather was clear in the afternoon.'
+  );
+  assert.ok(result.alignmentIssues.length);
+  assert.equal(result.semanticEquivalenceProven, false);
+});
+
+test('CLI returns exit 1 for epistemic and polarity failures', () => {
+  const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'discourse-'));
+  try {
+    for (const [a, b, field] of [
+      [
+        'Exposure A was associated with outcome B in this cohort.',
+        'Exposure A causes outcome B.',
+        'epistemicDrift',
+      ],
+      [
+        'Although the intervention reduced wait times, total costs increased.',
+        'Although total costs increased, the intervention reduced wait times.',
+        'polarityInversion',
+      ],
+    ]) {
+      const original = path.join(temp, 'source.md'),
+        rewrite = path.join(temp, 'rewrite.md');
+      fs.writeFileSync(original, a);
+      fs.writeFileSync(rewrite, b);
+      const run = spawnSync(
+        process.execPath,
+        ['scripts/verify-rewrite.js', '--original', original, '--rewrite', rewrite, '--json'],
+        { encoding: 'utf8' }
+      );
+      assert.equal(run.status, 1, run.stderr);
+      assert.ok(JSON.parse(run.stdout)[field].length);
+    }
+  } finally {
+    fs.rmSync(temp, { recursive: true, force: true });
+  }
+});
+
+test('adding a new mandatory obligation is blocked even with a modality override', () => {
+  const original = 'Clinicians discuss the treatment options with patients.';
+  const rewrite = 'Clinicians must discuss the treatment options with patients.';
+  const report = inspectRewrite(original, rewrite, { allowModalityShift: true });
+  assert.equal(report.passed, false);
+  assert.ok(report.epistemicDrift.some((item) => item.reasons.includes('obligation-changed')));
 });

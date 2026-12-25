@@ -16,7 +16,7 @@ test('canonical manifests share Authentext identity, version, and MIT license', 
   const distribution = fs.readFileSync('docs/skill-distribution.md', 'utf8');
 
   assert.equal(pkg.name, 'authentext');
-  assert.match(pkg.version, /^\d+\.\d+\.\d+$/);
+  assert.equal(pkg.version, '3.3.0');
   assert.equal(pkg.license, 'MIT');
   assert.equal(pkg.workspaces, undefined, 'legacy packages must not be active npm workspaces');
   assert.equal(
@@ -28,7 +28,7 @@ test('canonical manifests share Authentext identity, version, and MIT license', 
   assert.doesNotMatch(pkg.scripts.release, /humanizer/i);
 
   assert.match(python, /^name = "authentext"$/m);
-  assert.ok(python.includes(`version = "${pkg.version}"`));
+  assert.equal(python.match(/^version = "([^"]+)"$/m)?.[1], pkg.version);
   assert.match(python, /^license = \{ text = "MIT" \}$/m);
   assert.doesNotMatch(python, /humanizer/i);
 
@@ -39,7 +39,7 @@ test('canonical manifests share Authentext identity, version, and MIT license', 
 });
 
 test('canonical modules use the package version and Authentext identity', () => {
-  const version = JSON.parse(fs.readFileSync('package.json', 'utf8')).version;
+  const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
   for (const filename of [
     'SKILL_CORE_PATTERNS.md',
     'SKILL_TECHNICAL.md',
@@ -47,10 +47,11 @@ test('canonical modules use the package version and Authentext identity', () => 
     'SKILL_CLINICAL.md',
     'SKILL_GOVERNANCE.md',
     'SKILL_LEGAL.md',
+    'SKILL_CREATIVE.md',
     'SKILL_REASONING.md',
   ]) {
     const source = fs.readFileSync(`src/modules/${filename}`, 'utf8');
-    assert.ok(source.includes(`version: ${version}\n`), filename);
+    assert.equal(source.match(/^version: (.+)$/m)?.[1], pkg.version, filename);
   }
   assert.doesNotMatch(
     fs.readFileSync('src/modules/SKILL_REASONING.md', 'utf8'),

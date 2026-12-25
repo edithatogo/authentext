@@ -4,58 +4,54 @@
   "sourceRepository": "edithatogo/authentext",
   "tokenEstimator": "UTF-8 byte length divided by four; conservative approximation, not model tokenisation",
   "rootSkillTokenCeiling": 8500,
-  "rootSkillEstimatedTokens": 6901,
+  "rootSkillEstimatedTokens": 7217,
   "security": {
     "hiddenUnicodeControls": "rejected",
-    "runtimeNetworkPrimitives": "static screening of explicitly allow-listed runtime closure",
-    "runtimeFiles": [
-      "scripts/verify-rewrite.js",
-      "scripts/calibrate-voice.js",
-      "scripts/mask-ast.js",
-      "scripts/unmask-ast.js",
-      "scripts/lib/frontier-text.js",
-      "scripts/lib/ast-shield.js",
-      "scripts/lib/epistemic-discourse.js",
-      "scripts/lib/local-file-io.js"
-    ],
-    "limitation": "Static heuristics and hashes are not a sandbox or signed provenance",
+    "runtimeNetworkPrimitives": "rejected",
     "nonEgress": "local scripts only; provider adapters are independent trust boundary"
   },
   "artifacts": [
     {
       "path": "SKILL.md",
-      "sha256": "a23f36e3ad32249bcf7be8718f03125d2c19ce85a4d860bf2a62e81423e12bdc",
-      "bytes": 27602,
-      "words": 4110,
-      "estimatedTokens": 6901
+      "sha256": "d4be7356bc582d16b8a8d381295fe4fe1f5668e5224915cb3fae89ad11bfd1f3",
+      "bytes": 28865,
+      "words": 4279,
+      "estimatedTokens": 7217
     },
     {
       "path": "SKILL_PROFESSIONAL.md",
-      "sha256": "a3e45446331fd2995ac88f4cc8c1e57e0c33d7665658b943d6e67d4c70bffe2e",
-      "bytes": 4919,
-      "words": 684,
-      "estimatedTokens": 1230
+      "sha256": "988c0b1ce266b9f585fa6c338fa7ad69e007a14fba781c5bc250f0615fb54323",
+      "bytes": 5059,
+      "words": 703,
+      "estimatedTokens": 1265
     },
     {
       "path": "references/academic.md",
-      "sha256": "77176aff0813cf075dacfc7bdc02f23ce0bb23ae803ca9c567bb14492f8a2d06",
-      "bytes": 13636,
-      "words": 1654,
-      "estimatedTokens": 3409
+      "sha256": "839864016073d6ed87390fe8918adf9085de6cefe9537257669b0853942c952b",
+      "bytes": 13944,
+      "words": 1693,
+      "estimatedTokens": 3486
     },
     {
       "path": "references/clinical.md",
-      "sha256": "b88ef9df1cedd51554708c5e4a095298c75ebed5afb093a2d17b04eb1ec2c339",
-      "bytes": 5602,
-      "words": 771,
-      "estimatedTokens": 1401
+      "sha256": "af2c2aaba08b79b5e768f9816ad5e97283e593ce705b4791268028d98e352d65",
+      "bytes": 5679,
+      "words": 782,
+      "estimatedTokens": 1420
     },
     {
       "path": "references/core-patterns.md",
-      "sha256": "e41f8d641f4f7246252379807c201c07f47f87c2ad1f6a73f2c520e979831823",
-      "bytes": 56397,
-      "words": 8257,
-      "estimatedTokens": 14100
+      "sha256": "0be4e0b9734e9de4b9fa389ea68671cdf16e82ae7eae3fe18b22efb6176c5d4d",
+      "bytes": 56533,
+      "words": 8269,
+      "estimatedTokens": 14134
+    },
+    {
+      "path": "references/creative.md",
+      "sha256": "abae9fd8ad10df824f4d43ec248d7de8152e6249bfd95dcd952899d7d8023150",
+      "bytes": 5834,
+      "words": 831,
+      "estimatedTokens": 1459
     },
     {
       "path": "references/foio-editorial.md",
@@ -66,24 +62,24 @@
     },
     {
       "path": "references/governance.md",
-      "sha256": "6258d73c5bb9fa5adcd3c2b922febc38df4157a0b3cdf151cb24154b5c9a31fb",
-      "bytes": 6655,
-      "words": 799,
-      "estimatedTokens": 1664
+      "sha256": "9e936bbb935e75cd542c433f6152c94233b4903dcb278cdaeb96062970d2ac9d",
+      "bytes": 6717,
+      "words": 809,
+      "estimatedTokens": 1680
     },
     {
       "path": "references/legal.md",
-      "sha256": "d7616066392a1bb2bfc415ae5d254a7e4aba05ccdc799eeb909678231d69a6ea",
-      "bytes": 4659,
-      "words": 659,
-      "estimatedTokens": 1165
+      "sha256": "a6044e08a437441cf10cb119df83a41edef67a2807ab850829a99843791b0de0",
+      "bytes": 4746,
+      "words": 669,
+      "estimatedTokens": 1187
     },
     {
-      "path": "references/protection.md",
-      "sha256": "bf5e4cc025138cb627ae30e0e4a4a70eddf0c02d0581ace54598aab0731208f5",
-      "bytes": 5241,
-      "words": 752,
-      "estimatedTokens": 1311
+      "path": "references/reader-fit.md",
+      "sha256": "6a31f0a3cee34439b02f5deece85214b3da5b44686a5f4e566990373926a6841",
+      "bytes": 9151,
+      "words": 1254,
+      "estimatedTokens": 2288
     },
     {
       "path": "references/reasoning-failures.md",
@@ -93,11 +89,18 @@
       "estimatedTokens": 688
     },
     {
+      "path": "references/technical-protection.md",
+      "sha256": "2d1c3a4f5e815d4aad688bf5c219f8c06aa9ccd03148e92a5170c6cab027f855",
+      "bytes": 4564,
+      "words": 654,
+      "estimatedTokens": 1141
+    },
+    {
       "path": "references/technical.md",
-      "sha256": "b3d8385a31d4ab367760941f539a8ca33beb76457610e51937c2ba96ad666868",
-      "bytes": 11114,
-      "words": 1425,
-      "estimatedTokens": 2779
+      "sha256": "858305e85cd956de81a894bfce48ba50a40278fcc988d0971ec8c3fd97fa199b",
+      "bytes": 10566,
+      "words": 1359,
+      "estimatedTokens": 2642
     },
     {
       "path": "scripts/archive_track.js",
@@ -115,17 +118,17 @@
     },
     {
       "path": "scripts/build-skill-card.js",
-      "sha256": "6b24c4d570d7c18c5104f4dc53ec085b6c906b11ea9e3531a786a1f67ee40775",
-      "bytes": 5967,
-      "words": 696,
-      "estimatedTokens": 1492
+      "sha256": "0e2583bf0faac5543d46b38737e9184f9f6c1a803e1328d32b48bfa7547d88ec",
+      "bytes": 4910,
+      "words": 577,
+      "estimatedTokens": 1228
     },
     {
       "path": "scripts/calibrate-voice.js",
-      "sha256": "73d0320d1d99727d7c881ebdc8c63f0150bf0417c3123fbb5198c17df14bcb4b",
-      "bytes": 3470,
-      "words": 382,
-      "estimatedTokens": 868
+      "sha256": "64de2bd00a0005fcaa1b1f164e8c4a49c618d4f208a00058774a7aa89f6c62ee",
+      "bytes": 3376,
+      "words": 371,
+      "estimatedTokens": 844
     },
     {
       "path": "scripts/check-renovate-hosted.js",
@@ -142,11 +145,18 @@
       "estimatedTokens": 343
     },
     {
+      "path": "scripts/check-standardflow-integration.mjs",
+      "sha256": "d657d9cba3f01dac00b3d43630f020e2c520c0f25e9bf7f7d09bf2d43f95d10c",
+      "bytes": 4572,
+      "words": 547,
+      "estimatedTokens": 1143
+    },
+    {
       "path": "scripts/check-sync-clean.js",
-      "sha256": "6cf269ac01bb7bf2671952d43e9114bb3c7b8199485c1be7448ab02a31923649",
-      "bytes": 2973,
-      "words": 333,
-      "estimatedTokens": 744
+      "sha256": "a2ffcf48aed2f34e715e933c3191cc57e9f0e1a8edf61466c224b8b030453ea8",
+      "bytes": 3041,
+      "words": 341,
+      "estimatedTokens": 761
     },
     {
       "path": "scripts/check-upstream.js",
@@ -164,10 +174,10 @@
     },
     {
       "path": "scripts/compile-skill.js",
-      "sha256": "983677677b18fa3290d217efb0c96172a8b81988e7c3252289683fe3b71f7dbc",
-      "bytes": 21949,
-      "words": 2494,
-      "estimatedTokens": 5488
+      "sha256": "20c3f869c8cfc7c68f037f42b1fdb01b45af865794094e2874fd22b61f49ddb8",
+      "bytes": 22754,
+      "words": 2584,
+      "estimatedTokens": 5689
     },
     {
       "path": "scripts/complete_workflow.js",
@@ -199,10 +209,17 @@
     },
     {
       "path": "scripts/lib/ast-shield.js",
-      "sha256": "90d6bba8cc2cb221aff51c86eef32f4523c230993841118368b68b48025fd9cf",
-      "bytes": 18900,
-      "words": 2341,
-      "estimatedTokens": 4725
+      "sha256": "7a7c4ef212da918d21ec32402f6a7e80ff72ed3b020272625045316c5c7bb584",
+      "bytes": 21894,
+      "words": 2614,
+      "estimatedTokens": 5474
+    },
+    {
+      "path": "scripts/lib/citation-handoff.js",
+      "sha256": "a82f4642cd8e72b192059b7143b634bf816446b2806118780310fb82f3800aa9",
+      "bytes": 2883,
+      "words": 314,
+      "estimatedTokens": 721
     },
     {
       "path": "scripts/lib/conductor-reconciliation.js",
@@ -220,10 +237,10 @@
     },
     {
       "path": "scripts/lib/distribution-builder.js",
-      "sha256": "70a2f67dc034984a802d6b85e5ac24ec1d1c26cef1c155a05ffeba5c47a92dda",
-      "bytes": 14610,
-      "words": 1516,
-      "estimatedTokens": 3653
+      "sha256": "95672e4ca41dfb6f4342fca46cd5456af473fcb115a299d1a872f8b2663ca180",
+      "bytes": 15594,
+      "words": 1621,
+      "estimatedTokens": 3899
     },
     {
       "path": "scripts/lib/document-intake-policy.js",
@@ -255,10 +272,10 @@
     },
     {
       "path": "scripts/lib/epistemic-discourse.js",
-      "sha256": "921cbce3fcb4695b4a35365154ac2fff3f1d5c638f89fcaaf1963df885893721",
-      "bytes": 11519,
-      "words": 1449,
-      "estimatedTokens": 2880
+      "sha256": "80b89b5945f60c01b8a043585c7d1add37506e49649a2e4a69ca40418b0a4976",
+      "bytes": 14242,
+      "words": 1749,
+      "estimatedTokens": 3561
     },
     {
       "path": "scripts/lib/foio-editorial.js",
@@ -269,10 +286,10 @@
     },
     {
       "path": "scripts/lib/frontier-text.js",
-      "sha256": "f16c25bcf8bb561c15de6387e6b876d91a901eb5273216925e38e6075c75e304",
-      "bytes": 8263,
-      "words": 1101,
-      "estimatedTokens": 2066
+      "sha256": "d591ba54998135cb71e9bfd07787f9721cd608ddfaa1a3425488d590eb9852c7",
+      "bytes": 8398,
+      "words": 1147,
+      "estimatedTokens": 2100
     },
     {
       "path": "scripts/lib/guidance-drift.js",
@@ -289,11 +306,11 @@
       "estimatedTokens": 1186
     },
     {
-      "path": "scripts/lib/local-file-io.js",
-      "sha256": "9e43d607728a0bf851a8075f548e01168c63dcca100a29d0427c960c23118637",
-      "bytes": 1875,
-      "words": 233,
-      "estimatedTokens": 469
+      "path": "scripts/lib/reader-contract.js",
+      "sha256": "94411d5c0307a2a1bb9796e2c33e6327305282e964f86679ec78eb6340805782",
+      "bytes": 7779,
+      "words": 782,
+      "estimatedTokens": 1945
     },
     {
       "path": "scripts/lib/registry-distribution.js",
@@ -331,11 +348,18 @@
       "estimatedTokens": 1466
     },
     {
+      "path": "scripts/lib/runtime-io.js",
+      "sha256": "1b5fe88cfeb0ced9e495b8faf9395933055bb9a8e478f84713948cdf069542bc",
+      "bytes": 4404,
+      "words": 512,
+      "estimatedTokens": 1101
+    },
+    {
       "path": "scripts/lib/runtime-surface.js",
-      "sha256": "4fd2a7d14489f479ad12b67fe66df58b80d8ddcb626f9940c3cdc6d7b0fe7666",
-      "bytes": 511,
-      "words": 68,
-      "estimatedTokens": 128
+      "sha256": "bf7131593669d599e59d2d1bb6d6e5cc0067a5232ab0471fbcea4e0aada6ebf1",
+      "bytes": 487,
+      "words": 66,
+      "estimatedTokens": 122
     },
     {
       "path": "scripts/lib/skill-contracts.js",
@@ -381,10 +405,10 @@
     },
     {
       "path": "scripts/mask-ast.js",
-      "sha256": "1e577ded90d29c299e722e1ad11563ffb4f7cffdf3df2916f8145b24efadb805",
-      "bytes": 1317,
-      "words": 152,
-      "estimatedTokens": 330
+      "sha256": "b5b812fe71b63f5fbdd7831e4a9178d60f11b76d788b8c9320a0494fd56ae577",
+      "bytes": 1664,
+      "words": 169,
+      "estimatedTokens": 416
     },
     {
       "path": "scripts/monitor-registry-distribution.js",
@@ -444,10 +468,10 @@
     },
     {
       "path": "scripts/unmask-ast.js",
-      "sha256": "58431907d06c921ae3725f7f844479ae1ea60a55474f8745f28ac90b17dd225b",
-      "bytes": 1314,
-      "words": 142,
-      "estimatedTokens": 329
+      "sha256": "147c4b356c49481a5df08b4665b8701dd52c68607fe9c8062ff34e1a9077d0ac",
+      "bytes": 1567,
+      "words": 166,
+      "estimatedTokens": 392
     },
     {
       "path": "scripts/validate-conductor.js",
@@ -493,10 +517,10 @@
     },
     {
       "path": "scripts/verify-rewrite.js",
-      "sha256": "12dd4dc903482c6c1730e67ac3faf0f1a0cdab9b901b9c2c57bc98738c153fb8",
-      "bytes": 4710,
-      "words": 471,
-      "estimatedTokens": 1178
+      "sha256": "1e4acc06306ab4a76799806f3d5cf66f6e37d0730367f35b25934d95525d2529",
+      "bytes": 5964,
+      "words": 589,
+      "estimatedTokens": 1491
     }
   ]
 }
