@@ -130,7 +130,7 @@ test('release workflow packages only maintained, existing paths', () => {
 
   assert.match(
     source,
-    /softprops\/action-gh-release@3d0d9888cb7fd7b750713d6e236d1fcb99157228\s+# v3\.0\.2/,
+    /softprops\/action-gh-release@4b16ca36ffa01f3b44351ceb81325d21f48602d5\s+# v3\.1\.1/,
     'release publication must use the current Node.js 24 action release'
   );
 
