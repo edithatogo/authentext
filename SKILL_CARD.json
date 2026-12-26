@@ -174,10 +174,10 @@
     },
     {
       "path": "scripts/compile-skill.js",
-      "sha256": "20c3f869c8cfc7c68f037f42b1fdb01b45af865794094e2874fd22b61f49ddb8",
-      "bytes": 22754,
+      "sha256": "d5c1b2d16b92dc962c01b225433daf88d1d42229bb6145e9eb2d10d6e0b117bd",
+      "bytes": 22748,
       "words": 2584,
-      "estimatedTokens": 5689
+      "estimatedTokens": 5687
     },
     {
       "path": "scripts/complete_workflow.js",
