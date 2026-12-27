@@ -35,7 +35,7 @@ const PROTECTED_PATTERNS = [
   { label: 'CONSTANT_IDENTIFIER', pattern: /\b[A-Z][A-Z0-9_]{2,}\b/g },
   {
     label: 'COMPOUND_IDENTIFIER',
-    pattern: /\b(?:[a-z]+(?:[A-Z][A-Za-z0-9]*)+|[A-Za-z][A-Za-z0-9]*_[A-Za-z0-9_]+)\b/g,
+    pattern: /\b(?:[a-z]+(?:[A-Z][a-z0-9]*)+|[A-Za-z][A-Za-z0-9]*_[A-Za-z0-9_]+)\b/g,
   },
 ];
 
