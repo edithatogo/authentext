@@ -87,35 +87,24 @@ jobs:
             conductor/self-improvement/repo-data.json
             conductor/self-improvement/upstream-decision-log.md
             .github/generated/self-improvement-issue.md
-            .github/generated/self-improvement-decisions.md
+            conductor/self-improvement/upstream-suggestions.md
             .github/generated/self-improvement-pr-body.md
 
-      - name: Capture generated draft PR body
-        id: pr_body
-        shell: bash
-        run: |
-          {
-            echo 'body<<EOF'
-            cat .github/generated/self-improvement-pr-body.md
-            echo EOF
-          } >> "$GITHUB_OUTPUT"
-
-      - name: Create or update decision record draft PR
+      - name: Create or update suggestions draft PR
         id: decision_pr
         uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # v8.1.4
         with:
           branch: automation/self-improvement-decision-record
           delete-branch: true
-          title: 'chore: refresh self-improvement decision record'
-          commit-message: 'chore: refresh self-improvement decision record'
-          body: ${{ steps.pr_body.outputs.body }}
+          title: 'chore: refresh self-improvement suggestions'
+          commit-message: 'chore: refresh self-improvement suggestions'
+          body-path: .github/generated/self-improvement-pr-body.md
           labels: |
             self-improvement
             weekly-cycle
             automated
-          draft: true
-          add-paths: |
-            conductor/self-improvement/upstream-decision-log.md
+          draft: always-true
+          add-paths: conductor/self-improvement/upstream-suggestions.md
 
       - name: Create Analysis Issue
         uses: peter-evans/create-issue-from-file@317443de07254248210a7c9e4ecd6633ed4822fa # v6
@@ -131,5 +120,5 @@ jobs:
         run: |
           echo "::notice::Self-improvement cycle initiated. See issue created above for detailed analysis tasks and Adopt/Reject/Defer suggestions."
           echo "::notice::Draft PR number: ${{ steps.decision_pr.outputs.pull-request-number }}"
-          echo "::notice::The decision record at conductor/self-improvement/upstream-decision-log.md has been refreshed from live data."
-          echo "::notice::Generated issue body, decision logs, and repo-data.json are attached as workflow artifacts."
+          echo "::notice::Review conductor/self-improvement/upstream-suggestions.md before recording any final decisions."
+          echo "::notice::Generated issue body, suggestions, decision log, and repo-data.json are attached as workflow artifacts."

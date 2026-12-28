@@ -6,10 +6,15 @@ It replaces the archived conductor track at `conductor/tracks/archive/repo-self-
 
 ## Files
 
-| File                       | Purpose                                                          |
-| -------------------------- | ---------------------------------------------------------------- |
-| `repo-data.json`           | Snapshot of local and upstream GitHub PR/issue intelligence      |
-| `upstream-decision-log.md` | Maintainer Adopt / Reject / Defer record refreshed by automation |
+| File                       | Purpose                                                       |
+| -------------------------- | ------------------------------------------------------------- |
+| `repo-data.json`           | Local and upstream PR and issue snapshot                      |
+| `upstream-suggestions.md`  | Proposals replaced on each render and submitted as a draft PR |
+| `upstream-decision-log.md` | Maintainer decisions and historical record                    |
+
+Review the suggestions against the rubric in the [decision log](upstream-decision-log.md).
+Record final Adopt / Reject / Defer calls there in a separate change. The next
+run replaces the proposals on the weekly branch.
 
 ## Commands
 

@@ -335,10 +335,10 @@
     },
     {
       "path": "scripts/lib/repo-config.js",
-      "sha256": "33b63b98c72adde1d22986b4ecdb1fe18ac2b927721f967d37cf1265fbf3a515",
-      "bytes": 3763,
-      "words": 414,
-      "estimatedTokens": 941
+      "sha256": "28893006ac1f5624ed6d3cc461061f6927ea5c25f32bb2b17e8c29c7c47751ff",
+      "bytes": 3744,
+      "words": 412,
+      "estimatedTokens": 936
     },
     {
       "path": "scripts/lib/research-governance.js",
@@ -433,10 +433,10 @@
     },
     {
       "path": "scripts/render-self-improvement-issue.js",
-      "sha256": "9b141d2a9588d6828c817d09f38eb2b20517a4680a7a8ad8af6a8a88e0cd2b07",
-      "bytes": 12171,
-      "words": 1326,
-      "estimatedTokens": 3043
+      "sha256": "ad5d04d9ea0075949bdf49f148bd1db516d8790110b46dfa25e3f297e0b73d41",
+      "bytes": 10021,
+      "words": 1107,
+      "estimatedTokens": 2506
     },
     {
       "path": "scripts/run-coverage.js",

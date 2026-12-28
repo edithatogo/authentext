@@ -1,6 +1,6 @@
 import fs from 'fs';
 import path from 'path';
-import { ensureSelfImprovementDir, getLocalFullName, PATHS } from './lib/repo-config.js';
+import { ensureSelfImprovementDir, getLocalFullName, PATHS, REPO_ROOT } from './lib/repo-config.js';
 import { triageUpstreamItem } from './lib/upstream-triage.js';
 
 const GITHUB_API = 'https://api.github.com';
@@ -98,24 +98,9 @@ function summarizeTopTitles(items, limit = 5) {
     .join('\n');
 }
 
-function formatPullRequestUrl(repoName, number) {
-  return `https://github.com/${repoName}/pull/${number}`;
-}
-
 function formatBlobUrl(repoName, branchName, filePath) {
-  return `https://github.com/${repoName}/blob/${branchName}/${filePath}`;
-}
-
-function formatCandidateLinks(repoName, items) {
-  if (items.length === 0) {
-    return '- None';
-  }
-
-  return items
-    .map(
-      (item) => `- [#${item.number} ${item.title}](${formatPullRequestUrl(repoName, item.number)})`
-    )
-    .join('\n');
+  const relative = path.relative(REPO_ROOT, filePath).replaceAll(path.sep, '/');
+  return `https://github.com/${repoName}/blob/${branchName}/${relative}`;
 }
 
 function formatDecisionItems(items) {
@@ -204,7 +189,6 @@ async function main() {
   const outputPath = process.argv[3] || PATHS.generatedIssue;
   const decisionsPath = PATHS.generatedDecisions;
   const prBodyPath = PATHS.generatedPrBody;
-  const trackDecisionLogPath = PATHS.upstreamDecisionLog;
 
   const raw = fs.readFileSync(inputPath, 'utf8');
   const data = JSON.parse(raw);
@@ -222,9 +206,7 @@ async function main() {
       ? 'Review and merge the current automated dependency backlog if validation passes.'
       : 'No local automated dependency backlog is open this cycle; keep Renovate policy and required checks unchanged.';
   const decisionRecordBranch = 'automation/self-improvement-decision-record';
-  const decisionRecordPath = 'conductor/self-improvement/upstream-decision-log.md';
-  const generatedIssuePath = '.github/generated/self-improvement-issue.md';
-  const generatedDecisionsPath = '.github/generated/self-improvement-decisions.md';
+  const repository = getLocalFullName();
 
   const body = `# Weekly Self-Improvement Report
 
@@ -271,98 +253,43 @@ ${formatDecisionItems(upstreamDecisions)}
 1. ${localBacklogAction}
 2. Convert the automated Adopt / Reject / Defer suggestions above into explicit maintainer decisions in \`conductor/self-improvement/upstream-decision-log.md\`.
 3. Keep the repo skill-focused: validate \`npm run sync\`, \`npm run validate\`, and \`npm test\` before merging skill changes.
-4. Run \`npm run check:upstream\` when reviewing upstream PRs and issues against the local 39-pattern catalog.
+4. Run \`npm run check:upstream\` when reviewing upstream PRs and issues against the local catalog.
 `;
 
-  const decisionsBody = `# Self-Improvement Decision Log
+  const decisionsBody = `# Weekly self-improvement suggestions
 
 Generated from \`scripts/gather-repo-data.js\` on ${data.gathered_at}.
 
-## Local Decisions
+These suggestions are for review. Record final decisions in [the maintainer log](upstream-decision-log.md).
+
+## Local suggestions
 
 ${formatDecisionItems(localDecisions)}
 
-## Upstream Decisions
+## Upstream suggestions
 
 ${formatDecisionItems(upstreamDecisions)}
 `;
 
-  const prBody = `## Summary
+  const prBody = `## Weekly self-improvement review
 
-- refresh the self-improvement decision record from the latest scheduled analysis
-- keep the maintainer-facing Adopt / Reject / Defer state in version control
-- preserve the supporting issue and generated artifacts for longer-form review
+- [ ] Review the [current suggestions](${formatBlobUrl(repository, decisionRecordBranch, decisionsPath)}) against the maintainer rubric.
+- [ ] Check local dependencies against repository policy and assess upstream changes for overlap and false positives.
+- [ ] Record final Adopt / Reject / Defer calls in the [maintainer log](${formatBlobUrl(repository, decisionRecordBranch, PATHS.upstreamDecisionLog)}) in a separate change.
 
-## Maintainer Checklist
-
-- [ ] Review the refreshed [decision record](${formatBlobUrl(getLocalFullName(), decisionRecordBranch, decisionRecordPath)})
-- [ ] Confirm the current local dependency candidates still match repo policy
-- [ ] Confirm upstream candidates still fit the evidence, overlap, and false-positive rubric
-- [ ] Edit any final Adopt / Reject / Defer calls directly in the decision record before merging
-- [ ] Merge only if the decision record reflects the maintainer's final call for this cycle
-
-## Current Local Candidates
-
-${formatCandidateLinks(local.name, localCandidates.slice(0, 10))}
-
-## Current Upstream Candidates
-
-${formatCandidateLinks(upstream.name, upstream.pull_requests.raw.slice(0, 8))}
-
-## Supporting Files
-
-- [Decision record](${formatBlobUrl(getLocalFullName(), decisionRecordBranch, decisionRecordPath)})
-- [Generated issue body](${formatBlobUrl(getLocalFullName(), decisionRecordBranch, generatedIssuePath)})
-- [Generated decision log](${formatBlobUrl(getLocalFullName(), decisionRecordBranch, generatedDecisionsPath)})
-
-## Notes
-
-- repo intelligence artifacts remain attached to the workflow run
-- this PR is intentionally draft-only for human review
-`;
-
-  const trackDecisionLogBody = `# Self-Improvement Decision Record
-
-**Location:** \`conductor/self-improvement/\`
-
-**Generated:** ${data.gathered_at}
-
-**Local Repository:** ${local.name}
-
-**Upstream Repository:** ${upstream.name}
-
----
-
-## How to use this file
-
-- This file is the maintainer-owned decision record for the weekly self-improvement workflow.
-- The workflow refreshes candidate decisions from live repository data.
-- Maintainers should edit the decision text only when making an explicit final call, rather than rewriting the whole file from scratch.
-- Suggested decisions are not final approvals. They are triage inputs.
-
-## Maintainer Decision Rubric
-
-${MAINTAINER_RUBRIC}
-
-## Local Repository Decisions
-
-${formatDecisionItems(localDecisions)}
-
-## Upstream Repository Decisions
-
-${formatDecisionItems(upstreamDecisions)}
+The weekly job replaces the suggestions on this branch. Keep final decisions out of this draft.
+The issue body and repository snapshot are attached to the workflow run.
 `;
 
   ensureSelfImprovementDir();
+  fs.mkdirSync(path.dirname(prBodyPath), { recursive: true });
   fs.mkdirSync(path.dirname(outputPath), { recursive: true });
   fs.writeFileSync(outputPath, body, 'utf8');
   fs.writeFileSync(decisionsPath, decisionsBody, 'utf8');
   fs.writeFileSync(prBodyPath, prBody, 'utf8');
-  fs.writeFileSync(trackDecisionLogPath, trackDecisionLogBody, 'utf8');
   console.log(`Wrote self-improvement issue body to ${outputPath}`);
-  console.log(`Wrote self-improvement decision log to ${decisionsPath}`);
+  console.log(`Wrote self-improvement suggestions to ${decisionsPath}`);
   console.log(`Wrote self-improvement PR body to ${prBodyPath}`);
-  console.log(`Updated decision record at ${trackDecisionLogPath}`);
 }
 
 main().catch((error) => {

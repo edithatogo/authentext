@@ -76,7 +76,7 @@ export const PATHS = {
   repoDataJson: path.join(SELF_IMPROVEMENT_DIR, 'repo-data.json'),
   upstreamDecisionLog: path.join(SELF_IMPROVEMENT_DIR, 'upstream-decision-log.md'),
   generatedIssue: path.join(REPO_ROOT, '.github', 'generated', 'self-improvement-issue.md'),
-  generatedDecisions: path.join(REPO_ROOT, '.github', 'generated', 'self-improvement-decisions.md'),
+  generatedDecisions: path.join(SELF_IMPROVEMENT_DIR, 'upstream-suggestions.md'),
   generatedPrBody: path.join(REPO_ROOT, '.github', 'generated', 'self-improvement-pr-body.md'),
 };
 
