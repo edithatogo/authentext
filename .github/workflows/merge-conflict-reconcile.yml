@@ -1,31 +1,19 @@
 name: Merge conflict reconciliation
 
 on:
-  pull_request_target: # zizmor: ignore[dangerous-triggers] Read-only observer; central source only; no PR execution or inherited secrets.
-    types:
-      [
-        opened,
-        reopened,
-        synchronize,
-        edited,
-        closed,
-        ready_for_review,
-        converted_to_draft,
-        labeled,
-        unlabeled,
-      ]
+  # Direct PR events do not execute here; completed CI wakes the trusted observer.
   push:
-    branches: ['main']
-  workflow_run: # zizmor: ignore[dangerous-triggers] Wakeup only; no triggering-run artifacts, code or success-based authority.
-    workflows: ['*']
-    types: [requested, completed]
+    branches: ["main"]
+  workflow_run:  # zizmor: ignore[dangerous-triggers] Wakeup only; no triggering-run artifacts, code or success-based authority.
+    workflows: ["CI"]
+    types: [completed]
   workflow_dispatch:
   schedule:
     - cron: '23 3 * * *'
 
 permissions:
   contents: read
-  pull-requests: read # Reads current PR mergeability; grants no PR changes.
+  pull-requests: read  # Reads current PR mergeability without changing the PR.
 
 concurrency:
   group: merge-conflict-reconciliation
@@ -33,11 +21,12 @@ concurrency:
 
 jobs:
   reconcile:
+    cache-mode: none
     if: >-
       github.event_name != 'workflow_run' ||
       (github.event.workflow_run.name != 'Merge conflict reconciliation' &&
        github.event.workflow_run.name != 'Estate merge conflict reconciliation' &&
        github.event.workflow_run.name != 'Reusable merge conflict reconciliation')
-    uses: edithatogo/repository-standards/.github/workflows/reusable-merge-conflict-reconcile.yml@815472862ddc38564816363f1d7d98a9a83306dd
+    uses: edithatogo/repository-standards/.github/workflows/reusable-merge-conflict-reconcile.yml@f94e23c96bc1a5804a15a0c13d718cc304c72c40
     with:
-      standards_revision: 815472862ddc38564816363f1d7d98a9a83306dd
+      standards_revision: f94e23c96bc1a5804a15a0c13d718cc304c72c40
