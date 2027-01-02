@@ -1,0 +1,24 @@
+name: Python Typing (ty)
+on:
+  pull_request:
+    paths:
+      - '**/*.py'
+      - 'pyproject.toml'
+      - 'ty.toml'
+      - '.github/workflows/ty-check.yml'
+  push:
+    branches: [main]
+    paths:
+      - '**/*.py'
+      - 'pyproject.toml'
+      - 'ty.toml'
+      - '.github/workflows/ty-check.yml'
+permissions: {}
+concurrency:
+  group: ty-check-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  ty:
+    permissions:
+      contents: read
+    uses: edithatogo/repository-standards/.github/workflows/reusable-ty-check.yml@1b603f5b504bf41f743fb7c9969c0de4f1bf2130
